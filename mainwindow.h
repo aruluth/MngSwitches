@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include "adduserform.h"
+#include "dbcomms.h"
 
 #include <QHBoxLayout>
 #include <QMainWindow>
@@ -35,5 +36,6 @@ private:
     QPushButton *bAddUser;
     QPushButton *bUsers;
     AddUserForm *wAddUser;
+    DBComms *db;
 };
 #endif // MAINWINDOW_H

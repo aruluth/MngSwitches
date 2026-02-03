@@ -19,6 +19,8 @@ MainWindow::MainWindow(QWidget *parent)
     // auto vertLayout = new QVBoxLayout(hlwidget);
     // stackedWidget = new QStackedWidget;
 
+    db = new DBComms("db.sqlite", this);
+
     stackedWidget = ui->stackedWidget;
 
     aUsersWidget = new QAction(tr("Open Users && Hardware table"));
@@ -31,19 +33,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(bAddUser, &QPushButton::toggled, aAddUser, &QAction::trigger);
     connect(bUsers, &QPushButton::toggled, aUsersWidget, &QAction::trigger);
 
-    wAddUser = new AddUserForm;
+    wAddUser = new AddUserForm(db, this);
     stackedWidget->addWidget(wAddUser);
 
 
     connect(aAddUser, &QAction::triggered, this,
             [&](){stackedWidget->setCurrentWidget(wAddUser);});
-    // vertLayout->addWidget(bAddUser);
-    // vertLayout->addWidget(bUsers);
-    // hlwidget->setLayout(vertLayout);
-
-    // horizontalLayout->addWidget(hlwidget);
-    // horizontalLayout->addWidget(stackedWidget);
-    // widget->setLayout(horizontalLayout);
 }
 
 

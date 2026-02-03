@@ -1,6 +1,8 @@
 #ifndef ADDUSERFORM_H
 #define ADDUSERFORM_H
 
+#include "dbcomms.h"
+
 #include <QSqlDatabase>
 #include <QWidget>
 
@@ -14,11 +16,17 @@ class AddUserForm : public QWidget
 
 public:
     explicit AddUserForm(
+        DBComms* db,
         QWidget *parent = nullptr);
     ~AddUserForm();
 
 private:
     Ui::AddUserForm *ui;
+    DBComms* db;
+
+private slots:
+    void setSwitchesCompleter();
+    void setBuildingsCompleter();
 };
 
 #endif // ADDUSERFORM_H

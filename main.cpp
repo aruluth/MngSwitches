@@ -21,12 +21,6 @@ int main(int argc, char *argv[])
         }
     }
 
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName("db.sqlite");
-    // db.setConnectOptions("QSQLITE_OPEN_URI=./db.sqlite");
-
-    qDebug() << "db opened? " << db.open();
-
     MainWindow w;
     w.show();
     return a.exec();
