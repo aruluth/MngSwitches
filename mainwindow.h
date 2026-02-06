@@ -3,6 +3,7 @@
 
 #include "adduserform.h"
 #include "dbcomms.h"
+#include "allconnswidget.h"
 
 #include <QHBoxLayout>
 #include <QMainWindow>
@@ -31,11 +32,12 @@ private:
     QStackedWidget *stackedWidget;
     QHBoxLayout *horizontalLayout;
     QAction *aAddUser;
-    QAction *aUsersWidget;
+    QAction *aConnections;
     QListWidget *listWidget;
     QPushButton *bAddUser;
     QPushButton *bUsers;
     AddUserForm *wAddUser;
     DBComms *db;
+    AllConnsWidget *wAllConnections;
 };
 #endif // MAINWINDOW_H

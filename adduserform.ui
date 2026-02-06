@@ -2,6 +2,9 @@
 <ui version="4.0">
  <class>AddUserForm</class>
  <widget class="QWidget" name="AddUserForm">
+  <property name="windowModality">
+   <enum>Qt::WindowModality::NonModal</enum>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -29,8 +32,21 @@
     </rect>
    </property>
    <layout class="QHBoxLayout" name="horizontalLayout">
+    <property name="sizeConstraint">
+     <enum>QLayout::SizeConstraint::SetMinimumSize</enum>
+    </property>
     <item>
      <layout class="QFormLayout" name="NameForm">
+      <property name="sizeConstraint">
+       <enum>QLayout::SizeConstraint::SetNoConstraint</enum>
+      </property>
+      <item row="0" column="0">
+       <widget class="QLabel" name="label">
+        <property name="text">
+         <string>Name:</string>
+        </property>
+       </widget>
+      </item>
       <item row="0" column="1">
        <widget class="QLineEdit" name="lName"/>
       </item>
@@ -42,12 +58,23 @@
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QLineEdit" name="lIIN"/>
+       <widget class="QLineEdit" name="lIIN">
+        <property name="inputMask">
+         <string notr="true">000999999999;_</string>
+        </property>
+       </widget>
       </item>
-      <item row="0" column="0">
-       <widget class="QLabel" name="label">
+      <item row="2" column="0">
+       <widget class="QLabel" name="label_8">
         <property name="text">
-         <string>Name:</string>
+         <string>Router's MAC:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="lUserMAC">
+        <property name="inputMask">
+         <string notr="true">&gt;HH:HH:HH:HH:HH:HH;_</string>
         </property>
        </widget>
       </item>
@@ -55,6 +82,9 @@
     </item>
     <item>
      <layout class="QFormLayout" name="AddrForm">
+      <property name="sizeConstraint">
+       <enum>QLayout::SizeConstraint::SetNoConstraint</enum>
+      </property>
       <item row="0" column="0">
        <widget class="QLabel" name="label_3">
         <property name="text">
@@ -63,7 +93,17 @@
        </widget>
       </item>
       <item row="0" column="1">
-       <widget class="QLineEdit" name="lStreet"/>
+       <widget class="QComboBox" name="lStreet">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+       </widget>
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="label_4">
@@ -73,7 +113,17 @@
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QLineEdit" name="lHouseNo"/>
+       <widget class="QComboBox" name="lHouseNo">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+       </widget>
       </item>
       <item row="2" column="0">
        <widget class="QLabel" name="label_5">
@@ -83,12 +133,19 @@
        </widget>
       </item>
       <item row="2" column="1">
-       <widget class="QLineEdit" name="lApartNo"/>
+       <widget class="QLineEdit" name="lApartNo">
+        <property name="inputMask">
+         <string>D00000</string>
+        </property>
+       </widget>
       </item>
      </layout>
     </item>
     <item>
      <layout class="QFormLayout" name="ConnectionForm">
+      <property name="sizeConstraint">
+       <enum>QLayout::SizeConstraint::SetNoConstraint</enum>
+      </property>
       <item row="0" column="0">
        <widget class="QLabel" name="label_6">
         <property name="text">
@@ -97,7 +154,17 @@
        </widget>
       </item>
       <item row="0" column="1">
-       <widget class="QComboBox" name="cSwitch"/>
+       <widget class="QComboBox" name="cSwitch">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="editable">
+         <bool>false</bool>
+        </property>
+       </widget>
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="label_7">

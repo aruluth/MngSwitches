@@ -26,7 +26,9 @@ private:
 
 private slots:
     void setSwitchesCompleter();
-    void setBuildingsCompleter();
+    void setBuildingsCompleter(const QString&);
+    void setPortsCompleter(const QString&);
+    void saveUserInfo();
 };
 
 #endif // ADDUSERFORM_H

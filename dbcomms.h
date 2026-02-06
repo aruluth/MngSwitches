@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QSqlDatabase>
+#include <map>
 // #include <vector>
 
 class DBComms : public QObject
@@ -56,22 +57,25 @@ public:
     std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr);
 
 
-    const std::vector<std::pair<QString, bool>>
-        getPortsForSwitch(const QString& sw);
-    int addUserAndHW(const User&, const UserHW&);
+    std::map<QString, bool> getPortsForSwitch(const QString& sw);
+    int addUser(const User&);
+    bool addUserHw(const User&, const UserHW&);
+    bool addUserHw(int uid, const UserHW&);
     bool addSwitchModel(const SwitchModel&);
     bool installSwitch(const SwitchModel&,
                        const PhysAddress&,
                        const SwitchInfo&);
 
-    bool connectUserToComm(int UID, const QString& swID, const QString& port);
+    bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     const QString addrToString(const PhysAddress&);
+
 
 private:
     const std::vector<DBComms::SwitchInfo> updateSwitches();
     QSqlDatabase db;
     const QStringList queryList(const QString& q) const;
     std::vector<SwitchInfo> switches;
+    int addAddress(const PhysAddress&);
 signals:
 };
 

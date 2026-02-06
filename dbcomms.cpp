@@ -1,8 +1,11 @@
 #include "dbcomms.h"
 
 #include <QSqlQuery>
+#include <QSqlError>
+#include <QSqlDriver>
 #include <vector>
 #include <ranges>
+#include <QSqlField>
 
 DBComms::DBComms(
     QString file,
@@ -29,12 +32,36 @@ const QStringList DBComms::queryList(const QString& q) const {
     return result;
 }
 
+int DBComms::addAddress(const PhysAddress & addr)
+{
+    QSqlQuery insStreet(db);
+    insStreet.prepare("insert or ignore into Streets values (?);");
+    insStreet.bindValue(0, addr.street);
+    insStreet.exec();
+
+    QSqlQuery insBuilding(db);
+    insBuilding.prepare("insert or ignore into Buildings values (?, ?);");
+    insBuilding.bindValue(0, addr.street);
+    insBuilding.bindValue(1, addr.buildingID);
+    insBuilding.exec();
+
+    QSqlQuery selBId(db);
+    selBId.prepare(
+        "select rowid from Buildings"
+        " where Street == ? and HouseNo == ?;");
+    selBId.bindValue(0, addr.street);
+    selBId.bindValue(1, addr.buildingID);
+    selBId.exec();
+    selBId.next();
+    return selBId.value(0).toInt();
+}
+
 const QStringList DBComms::getStreetList() const {
     return queryList("select * from Streets;");
 }
 
 const QStringList DBComms::getBuildingsForStreet(const QString& street) const {
-    return queryList("select HouseNo from Buildings where Street == (" + street + ");");
+    return queryList("select HouseNo from Buildings where Street == ('" + street + "');");
 }
 
 const std::vector<DBComms::SwitchInfo> DBComms::updateSwitches() {
@@ -70,3 +97,105 @@ std::vector<DBComms::SwitchInfo> DBComms::getSwitchesAt(const DBComms::PhysAddre
     if (res2.empty()) return std::vector(res.begin(), res.end());
     return std::vector(res2.begin(), res2.end());
 }
+
+std::map<QString, bool> DBComms::getPortsForSwitch(const QString& sw) {
+    std::map<QString, bool> res;
+    QSqlQuery query;
+    query.prepare(
+        "select PortDesc, "
+        "(case when UserHwMac is not null then 1 else 0 end) as isUsed "
+        "from AllSwitchesPorts "
+        "where Title == ?; ");
+    query.bindValue(0, sw);
+    query.exec();
+
+    while (query.next())
+        res[query.value(0).toString()] = query.value(1).toBool();
+    return res;
+}
+
+int DBComms::addUser(const User& user) {
+    QSqlQuery insertQuery(db);
+    insertQuery.prepare(
+        "insert or ignore into Users(Name, IIN) values (?, ?);");
+    insertQuery.bindValue(0, user.name);
+    insertQuery.bindValue(1, user.iin);
+    insertQuery.exec();
+
+    QSqlQuery isAddedAlready(db);
+    isAddedAlready.prepare(
+        "select ID from Users where IIN == ?;");
+    isAddedAlready.bindValue(0, user.iin);
+    isAddedAlready.exec();
+    isAddedAlready.next();
+    return isAddedAlready.value(0).toInt();
+}
+
+bool DBComms::addUserHw(const DBComms::User& user, const DBComms::UserHW& hw) {
+    return addUserHw(addUser(user), hw);
+}
+bool DBComms::addUserHw(int uid, const DBComms::UserHW& hw) {
+    QSqlQuery ins(db);
+    ins.prepare("insert or replace into UserHardware "
+                "(MACaddr, Description, User, InstallAddress, RoomNo) "
+                "values (?, ?, ?, ?, ?);");
+    ins.bindValue(0, hw.mac);
+    ins.bindValue(1, hw.description);
+    ins.bindValue(2, uid);
+    int addrInd = addAddress(hw.address);
+    ins.bindValue(3, addrInd);
+    ins.bindValue(4, hw.apartNo);
+    ins.exec();
+    return ins.numRowsAffected() >= 0;
+}
+
+bool DBComms::connectUserToComm(
+    const QString &uhwMAC,
+    const QString &swID,
+    const QString &port)
+{
+    QSqlQuery createDesc(db);
+    createDesc.prepare(
+        "select concat('room ', h.RoomNo, ' ', u.Name) "
+        "from UserHardware h join Users u on h.User == u.ID "
+        "where h.MACaddr == ?;");
+    createDesc.bindValue(0, uhwMAC);
+    createDesc.exec();
+    createDesc.next();
+
+    QSqlQuery getSwMac(db);
+    getSwMac.prepare(
+        "select MACaddr from InstalledSwitch "
+        "where Title == ?;");
+    getSwMac.bindValue(0, swID);
+    getSwMac.exec();
+    getSwMac.next();
+
+    QSqlQuery getPortRowid(db);
+    getPortRowid.prepare(
+        "select p.rowid from SwitchPorts p "
+        "where p.PortDesc == ? and "
+        "p.ID == (select ins.ID from InstalledSwitch ins "
+        "   where ins.Title == ?);");
+    getPortRowid.bindValue(0, port);
+    getPortRowid.bindValue(1, swID);
+    getPortRowid.exec();
+    getPortRowid.next();
+
+    const auto& swMAC = getSwMac.value(0);
+    const auto& portRowid = getPortRowid.value(0);
+    const auto& desc = createDesc.value(0);
+
+    QSqlQuery ins(db);
+    ins.prepare("insert or replace into Connections values "
+                "(?, ?, ?, ?);");
+    ins.bindValue(0, swMAC);
+    ins.bindValue(1, uhwMAC);
+    ins.bindValue(2, portRowid);
+    ins.bindValue(3, desc);
+    ins.exec();
+    auto wtf = ins.lastError().text();
+    return ins.numRowsAffected() > 0;
+}
+
+
