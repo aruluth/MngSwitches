@@ -10,12 +10,12 @@ class DBComms : public QObject
 {
     Q_OBJECT
 public:
-    struct User {
+    struct User { // ~1300
         QString name;
         QString iin;
     };
 
-    struct PhysAddress {
+    struct PhysAddress { // ~500
         QString street;
         QString buildingID;
     };
@@ -27,7 +27,7 @@ public:
         int apartNo;
     };
 
-    struct SwitchModel {
+    struct SwitchModel {  // <10
         QString type;
         int capacity;
         QString brand;
@@ -35,8 +35,8 @@ public:
         int id;
     };
 
-    struct SwitchInfo {
-        QString type;
+    struct SwitchInfo { // ~300
+        QString model;
         int capacity;
         int used;
         QString title;
@@ -69,12 +69,18 @@ public:
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     const QString addrToString(const PhysAddress&);
 
+    QStringList getSwitchTypes();
+
+
+    std::map<QString, std::map<QString, int>>
+        getSwitchConnectionsOfType(const QString &model);
 
 private:
-    const std::vector<DBComms::SwitchInfo> updateSwitches();
+    void updateSwitches();
     QSqlDatabase db;
     const QStringList queryList(const QString& q) const;
     std::vector<SwitchInfo> switches;
+    std::vector<SwitchModel> models;
     int addAddress(const PhysAddress&);
 signals:
 };

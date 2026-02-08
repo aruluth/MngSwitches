@@ -29,7 +29,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         adduserform.h adduserform.cpp adduserform.ui
         dbcomms.h dbcomms.cpp
         allconnswidget.h allconnswidget.cpp
-        switchconnectionstable.h switchconnectionstable.cpp
+        swtchconnstablemodel.h swtchconnstablemodel.cpp
+
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET MngSwitches APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

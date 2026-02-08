@@ -3,12 +3,13 @@
 
 #include <QObject>
 #include <QWidget>
+#include <QTableWidget>
 
-class SwitchConnectionsTable : public QWidget
+class SwitchConnectionsTable : public QTableWidget
 {
     Q_OBJECT
 public:
-    explicit SwitchConnectionsTable(QWidget *parent = nullptr);
+    explicit SwitchConnectionsTable(int switchModelID, QWidget *parent = nullptr);
 
 signals:
 };

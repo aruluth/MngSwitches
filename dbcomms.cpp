@@ -16,7 +16,7 @@ DBComms::DBComms(
     db.setDatabaseName(file);
     db.open();
 
-    switches = updateSwitches();
+    updateSwitches();
 }
 
 DBComms::~DBComms() {
@@ -64,29 +64,35 @@ const QStringList DBComms::getBuildingsForStreet(const QString& street) const {
     return queryList("select HouseNo from Buildings where Street == ('" + street + "');");
 }
 
-const std::vector<DBComms::SwitchInfo> DBComms::updateSwitches() {
+void DBComms::updateSwitches() {
+    // QSqlQuery queryModels(db);
+    // queryModels.prepare(
+    //     "select * from SwitchModel order by ID;");
+    // queryModels.exec();
+    // while (queryModels.next()) ;
+
     std::vector<DBComms::SwitchInfo> result;
-    QSqlQuery query(db);
-    query.prepare("select * from InstalledSwitchesFullInfo;");
-    query.exec();
+    QSqlQuery querySwitches(db);
+    querySwitches.prepare("select * from InstalledSwitchesFullInfo;");
+    querySwitches.exec();
     // result.reserve(query.size());
-    while (query.next()) {
+    while (querySwitches.next()) {
         result.emplace_back(
-            query.value("Type").toString(),
-            query.value("Capacity").toInt(),
-            query.value("Used").toInt(),
-            query.value("Title").toString(),
-            query.value("SerialNo").toString(),
-            query.value("IPaddr").toString(),
-            query.value("MACaddr").toString(),
-            query.value("Description").toString(),
+            querySwitches.value("Type").toString(),
+            querySwitches.value("Capacity").toInt(),
+            querySwitches.value("Used").toInt(),
+            querySwitches.value("Title").toString(),
+            querySwitches.value("SerialNo").toString(),
+            querySwitches.value("IPaddr").toString(),
+            querySwitches.value("MACaddr").toString(),
+            querySwitches.value("Description").toString(),
             DBComms::PhysAddress(
-                query.value("Street").toString(),
-                query.value("HouseNo").toString()
+                querySwitches.value("Street").toString(),
+                querySwitches.value("HouseNo").toString()
             )
         );
     }
-    return result;
+    switches = std::move(result);
 }
 
 std::vector<DBComms::SwitchInfo> DBComms::getSwitchesAt(const DBComms::PhysAddress& addr) {
@@ -198,4 +204,33 @@ bool DBComms::connectUserToComm(
     return ins.numRowsAffected() > 0;
 }
 
+QStringList DBComms::getSwitchTypes() {
+    std::set<QString> res;
+    for (const auto& s : switches)
+        res.insert(s.model);
+    return {res.begin(), res.end()};
+}
 
+std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(const QString& model) {
+    QSqlQuery query(db);
+    query.prepare(
+        "select ins.Title, "
+        "       uh.\"User\", "
+        "       (select PortDesc from SwitchPorts "
+        "        where rowid==c.Port) as Port "
+        "from Connections c  "
+        "   join UserHardware uh on c.UserHwMAC == uh.MACaddr  "
+        "   join InstalledSwitch ins on c.SwitchMAC == ins.MACaddr "
+        "where ins.ID == (select sm.ID from SwitchModel sm "
+        "                 where sm.Type == ?); ");
+    query.bindValue(0, model);
+    query.exec();
+    std::map<QString, std::map<QString, int>> res;
+    while (query.next()) {
+        auto port = query.value("Port").toString();
+        auto user = query.value("User").toInt();
+        auto sw = query.value("Title").toString();
+        res[std::move(sw)][std::move(port)] = user;
+    }
+    return res;
+}
