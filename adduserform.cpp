@@ -11,23 +11,22 @@
 #include <QDebug>
 #include <QObject>
 // #include "adduserform.moc"
-class CustomCBox : public QComboBox {
-    // Q_OBJECT
-public:
-    CustomCBox(QWidget* parent) : QComboBox(parent) {
-        // QComboBox(parent);
-        // completer()->setFilterMode(Qt::MatchContains);
-    }
+CustomCBox::CustomCBox(QWidget* parent, QStringList completions)
+    : QComboBox(parent) {
+    addItems(completions);
+    setEditable(true);
+    completer()->setFilterMode(Qt::MatchContains);
+    completer()->setCaseSensitivity(Qt::CaseInsensitive);
+}
 
-    void keyPressEvent(QKeyEvent* e) {
-        const auto& completion = completer()->currentCompletion();
-        if (completion.size() > 0) {
-            if (e->key() == Qt::Key_Tab || e->key() == Qt::Key_Right)
-                setCurrentIndex(findText(completion));
-        }
-        QComboBox::keyPressEvent(e);
+void CustomCBox::keyPressEvent(QKeyEvent* e) {
+    const auto& completion = completer()->currentCompletion();
+    if (completion.size() > 0) {
+        if (e->key() == Qt::Key_Tab || e->key() == Qt::Key_Right)
+            setCurrentIndex(findText(completion));
     }
-};
+    QComboBox::keyPressEvent(e);
+}
 
 AddUserForm::AddUserForm(
     DBComms* db,
@@ -37,7 +36,10 @@ AddUserForm::AddUserForm(
     , db(db)
 {
     ui->setupUi(this);
-    connect(ui->lStreet, &QComboBox::currentTextChanged,
+    // QStringList streetList = db->getStreetList();
+    lStreet = new CustomCBox(this, db->getStreetList());
+    ui->NameForm->addWidget(lStreet);
+    connect(lStreet, &QComboBox::currentTextChanged,
             this, &AddUserForm::setBuildingsCompleter);
     connect(ui->lHouseNo, &QComboBox::editTextChanged,
             this, &AddUserForm::setSwitchesCompleter);
@@ -46,17 +48,10 @@ AddUserForm::AddUserForm(
     connect(ui->pushButton, &QPushButton::clicked,
             this, &AddUserForm::saveUserInfo);
 
-    QStringList streetList = db->getStreetList();
-    ui->lStreet->addItems(streetList);
-    ui->lStreet->completer()->setFilterMode(Qt::MatchContains);
-    ui->lStreet->completer()->setCaseSensitivity(Qt::CaseInsensitive);
+    ui->AddrForm->insertRow(0, tr("Street"), lStreet);
 
-    auto* wtf = new CustomCBox(this);
-    wtf->addItems(streetList);
-    wtf->setEditable(true);
-    wtf->completer()->setFilterMode(Qt::MatchContains);
-    wtf->completer()->setCaseSensitivity(Qt::CaseInsensitive);
-    ui->NameForm->addWidget(wtf);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    // ui->horizontalLayout->setSizeConstraint(QLayout::SetNoConstraint);
 }
 
 AddUserForm::~AddUserForm()
@@ -75,7 +70,7 @@ void AddUserForm::setSwitchesCompleter() {
     ui->cSwitch->clear();
     auto switchesList =
         db->getSwitchesAt(
-            {ui->lStreet->currentText(),
+            {lStreet->currentText(),
              ui->lHouseNo->currentText()});
     auto* model = qobject_cast<QStandardItemModel*>
         (ui->cSwitch->model());
@@ -119,7 +114,7 @@ void AddUserForm::saveUserInfo() {
     const auto& port = ui->cPort->currentText();
 
     DBComms::User user{ui->lName->text(), IIN};
-    DBComms::PhysAddress addr{ui->lStreet->currentText(),
+    DBComms::PhysAddress addr{lStreet->currentText(),
                               ui->lHouseNo->currentText()};
     DBComms::UserHW uRouter{
         user.name + " apt " + ui->lApartNo->text(),

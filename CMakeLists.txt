@@ -29,7 +29,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         adduserform.h adduserform.cpp adduserform.ui
         dbcomms.h dbcomms.cpp
         allconnswidget.h allconnswidget.cpp
-        swtchconnstablemodel.h swtchconnstablemodel.cpp
+        switchconnstablemodel.h switchconnstablemodel.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

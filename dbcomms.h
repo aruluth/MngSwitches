@@ -11,7 +11,9 @@ class DBComms : public QObject
     Q_OBJECT
 public:
     struct User { // ~1300
+        QString surname;
         QString name;
+        QString patronym;
         QString iin;
     };
 
@@ -75,6 +77,8 @@ public:
     std::map<QString, std::map<QString, int>>
         getSwitchConnectionsOfType(const QString &model);
 
+    QStringList getSwitchModelPorts(const QString &);
+    QStringList getSwitchesOfModel(const QString &);
 private:
     void updateSwitches();
     QSqlDatabase db;

@@ -9,31 +9,32 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
-    ui->setupUi(this);
 
+    ui->setupUi(this);
     db = new DBComms("db.sqlite", this);
 
     stackedWidget = ui->stackedWidget;
 
-    aConnections = new QAction(tr("Open Connections Table"));
-    aAddUser = new QAction(tr("Add user && connect"));
-    bAddUser = new QPushButton(aAddUser->text(), this);
-    bUsers = new QPushButton(aConnections->text(), this);
+    bAddUser = new QPushButton(tr("Add user && connect"), this);
+    bSwitchConnections = new QPushButton(tr("Open Connections Table"), this);
+    bImport = new QPushButton(tr("Import ARP table from switch"), this);
 
     ui->verticalLayout->addWidget(bAddUser);
-    ui->verticalLayout->addWidget(bUsers);
-    connect(bAddUser, &QPushButton::toggled, aAddUser, &QAction::trigger);
-    connect(bUsers, &QPushButton::toggled, aConnections, &QAction::trigger);
+    ui->verticalLayout->addWidget(bSwitchConnections);
+    ui->verticalLayout->addWidget(bImport);
 
     wAddUser = new AddUserForm(db, this);
     wAllConnections = new AllConnsWidget(db, this);
-    stackedWidget->addWidget(wAddUser);
+
     stackedWidget->addWidget(wAllConnections);
+    stackedWidget->addWidget(wAddUser);
 
     connect(bAddUser, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wAddUser);});
-    connect(bUsers, &QPushButton::clicked, this,
+    connect(bSwitchConnections, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wAllConnections);});
+
+    // connect(this, &MainWindow::resizeEvent, this, &MainWindow::resizeDocks);//
 }
 
 MainWindow::~MainWindow()

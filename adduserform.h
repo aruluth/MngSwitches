@@ -3,12 +3,20 @@
 
 #include "dbcomms.h"
 
+#include <QComboBox>
 #include <QSqlDatabase>
 #include <QWidget>
 
 namespace Ui {
 class AddUserForm;
 }
+
+class CustomCBox : public QComboBox {
+public:
+    CustomCBox(QWidget*, QStringList);
+
+    void keyPressEvent(QKeyEvent*);
+};
 
 class AddUserForm : public QWidget
 {
@@ -23,7 +31,8 @@ public:
 private:
     Ui::AddUserForm *ui;
     DBComms* db;
-
+    
+    CustomCBox *lStreet;
 private slots:
     void setSwitchesCompleter();
     void setBuildingsCompleter(const QString&);

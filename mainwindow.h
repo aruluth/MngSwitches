@@ -35,9 +35,10 @@ private:
     QAction *aConnections;
     QListWidget *listWidget;
     QPushButton *bAddUser;
-    QPushButton *bUsers;
+    QPushButton *bSwitchConnections;
     AddUserForm *wAddUser;
     DBComms *db;
     AllConnsWidget *wAllConnections;
+    QPushButton *bImport;
 };
 #endif // MAINWINDOW_H

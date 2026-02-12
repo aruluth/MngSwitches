@@ -234,3 +234,27 @@ std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(co
     }
     return res;
 }
+
+QStringList DBComms::getSwitchModelPorts(const QString & model)
+{
+    QStringList res;
+    QSqlQuery query(db);
+    query.prepare(
+        "select PortDesc from SwitchPorts "
+        "where ID == (select s.ID from SwitchModel s "
+        "             where Type==?);");
+    query.bindValue(0, model);
+    query.exec();
+    while (query.next())
+        res << query.value(0).toString();
+    return res;
+}
+
+QStringList DBComms::getSwitchesOfModel(const QString & model)
+{
+    QStringList res;
+    for (const auto& sw : switches)
+        if (sw.model == model)
+            res << sw.title;
+    return res;
+}

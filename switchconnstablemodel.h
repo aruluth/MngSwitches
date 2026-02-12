@@ -1,0 +1,36 @@
+#ifndef SWITCHCONNSTABLEMODEL_H
+#define SWITCHCONNSTABLEMODEL_H
+
+#include "dbcomms.h"
+
+#include <QAbstractTableModel>
+#include <QObject>
+
+class SwitchConnsTableModel : public QAbstractTableModel
+{
+    Q_OBJECT
+public:
+    explicit SwitchConnsTableModel(
+        const QString& switchModelId,
+        DBComms* db,
+        QObject *parent = nullptr);
+
+    int rowCount(const QModelIndex&) const override;
+    int columnCount(const QModelIndex&) const override;
+
+    QVariant data(
+        const QModelIndex&,
+        int role = Qt::DisplayRole) const override;
+    QVariant headerData(
+        int section,
+        Qt::Orientation orientation,
+        int role = Qt::DisplayRole) const override;
+
+private:
+    DBComms* db;
+    QStringList ports;
+    QStringList switches;
+    std::map<QString, std::map<QString, int>> conns;
+};
+
+#endif // SWITCHCONNSTABLEMODEL_H
