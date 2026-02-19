@@ -4,6 +4,7 @@
 #include "adduserform.h"
 #include "dbcomms.h"
 #include "allconnswidget.h"
+#include "importwidget.h"
 
 #include <QHBoxLayout>
 #include <QMainWindow>
@@ -40,5 +41,6 @@ private:
     DBComms *db;
     AllConnsWidget *wAllConnections;
     QPushButton *bImport;
+    ImportWidget *wImport;
 };
 #endif // MAINWINDOW_H

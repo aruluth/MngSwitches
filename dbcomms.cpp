@@ -23,17 +23,18 @@ DBComms::~DBComms() {
     db.close();
 }
 
-const QStringList DBComms::queryList(const QString& q) const {
+QStringList DBComms::queryList(const QString& q, QVariantList args) const {
     QSqlQuery query(q, db);
     QStringList result;
+    for (int i = 0; i < args.count(); ++i)
+        query.bindValue(i, args[i]);
     query.exec();
     while (query.next())
         result << query.value(0).toString();
     return result;
 }
 
-int DBComms::addAddress(const PhysAddress & addr)
-{
+int DBComms::addAddress(const PhysAddress & addr) const {
     QSqlQuery insStreet(db);
     insStreet.prepare("insert or ignore into Streets values (?);");
     insStreet.bindValue(0, addr.street);
@@ -56,12 +57,12 @@ int DBComms::addAddress(const PhysAddress & addr)
     return selBId.value(0).toInt();
 }
 
-const QStringList DBComms::getStreetList() const {
-    return queryList("select * from Streets;");
+QStringList DBComms::getStreetList() const {
+    return queryList("select * from Streets;", {});
 }
 
-const QStringList DBComms::getBuildingsForStreet(const QString& street) const {
-    return queryList("select HouseNo from Buildings where Street == ('" + street + "');");
+QStringList DBComms::getBuildingsForStreet(const QString& street) const {
+    return queryList("select HouseNo from Buildings where Street == (?);", {street});
 }
 
 void DBComms::updateSwitches() {
@@ -71,7 +72,7 @@ void DBComms::updateSwitches() {
     // queryModels.exec();
     // while (queryModels.next()) ;
 
-    std::vector<DBComms::SwitchInfo> result;
+    std::vector<SwitchInfo> result;
     QSqlQuery querySwitches(db);
     querySwitches.prepare("select * from InstalledSwitchesFullInfo;");
     querySwitches.exec();
@@ -95,13 +96,13 @@ void DBComms::updateSwitches() {
     switches = std::move(result);
 }
 
-std::vector<DBComms::SwitchInfo> DBComms::getSwitchesAt(const DBComms::PhysAddress& addr) {
+std::vector<DBComms::SwitchInfo> DBComms::getSwitchesAt(const PhysAddress& addr) {
     namespace views = std::ranges::views;
     auto res = switches | views::filter([&](const auto& a){return a.address.street == addr.street;});
     if (res.empty()) return switches;
     auto res2 = res | views::filter([&](const auto& a){return a.address.buildingID == addr.buildingID;});
-    if (res2.empty()) return std::vector(res.begin(), res.end());
-    return std::vector(res2.begin(), res2.end());
+    if (res2.empty()) return {res.begin(), res.end()};
+    return {res2.begin(), res2.end()};
 }
 
 std::map<QString, bool> DBComms::getPortsForSwitch(const QString& sw) {
@@ -137,10 +138,10 @@ int DBComms::addUser(const User& user) {
     return isAddedAlready.value(0).toInt();
 }
 
-bool DBComms::addUserHw(const DBComms::User& user, const DBComms::UserHW& hw) {
+bool DBComms::addUserHw(const User& user, const UserHW& hw) {
     return addUserHw(addUser(user), hw);
 }
-bool DBComms::addUserHw(int uid, const DBComms::UserHW& hw) {
+bool DBComms::addUserHw(int uid, const UserHW& hw) const {
     QSqlQuery ins(db);
     ins.prepare("insert or replace into UserHardware "
                 "(MACaddr, Description, User, InstallAddress, RoomNo) "
@@ -200,18 +201,17 @@ bool DBComms::connectUserToComm(
     ins.bindValue(2, portRowid);
     ins.bindValue(3, desc);
     ins.exec();
-    auto wtf = ins.lastError().text();
     return ins.numRowsAffected() > 0;
 }
 
-QStringList DBComms::getSwitchTypes() {
+QStringList DBComms::getSwitchTypes() const {
     std::set<QString> res;
     for (const auto& s : switches)
         res.insert(s.model);
     return {res.begin(), res.end()};
 }
 
-std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(const QString& model) {
+std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(const QString& model) const {
     QSqlQuery query(db);
     query.prepare(
         "select ins.Title, "
@@ -235,26 +235,48 @@ std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(co
     return res;
 }
 
-QStringList DBComms::getSwitchModelPorts(const QString & model)
-{
-    QStringList res;
-    QSqlQuery query(db);
-    query.prepare(
-        "select PortDesc from SwitchPorts "
+QStringList DBComms::getSwitchModelPorts(const QString & model) const {
+    return queryList(
+    "select PortDesc from SwitchPorts "
         "where ID == (select s.ID from SwitchModel s "
-        "             where Type==?);");
-    query.bindValue(0, model);
-    query.exec();
-    while (query.next())
-        res << query.value(0).toString();
-    return res;
+        "             where Type==?);",
+{model});
 }
 
-QStringList DBComms::getSwitchesOfModel(const QString & model)
-{
+QStringList DBComms::getSwitchesOfModel(const QString & model) const {
     QStringList res;
     for (const auto& sw : switches)
         if (sw.model == model)
             res << sw.title;
+    return res;
+}
+
+QMap<QString, QPair<int, QString>> DBComms::getMacAddrsInfo(const QList<QStringView> &maclist) const {
+    QSqlQuery q(db);
+    q.prepare("drop table if not exists ");
+
+
+    QString queryText =
+        "with macs as "
+        "(select t.MACaddr, -1 as ID, t.Title as Name from InstalledSwitch t "
+        "union all "
+        "select uh.MACaddr, uh.\"User\", u.Name "
+        "from UserHardware uh join Users u on u.ID == uh.\"User\") "
+        "select * from macs where MACaddr in (";
+    for (int i = 0; i < maclist.count() - 1; i++)
+        queryText = queryText % "?, ";
+    queryText = maclist.count() ? queryText % "?" : queryText;
+    queryText = queryText % ");";
+    QSqlQuery query(db);
+    query.prepare(queryText);
+    for (int i = 0; i < maclist.count(); i++)
+        query.bindValue(i, maclist.at(i).toString().toUpper());
+    query.exec();
+
+    QMap<QString, QPair<int, QString>> res;
+    while (query.next())
+        res[query.value(0).toString()] =
+            {query.value(1).toInt(),
+             query.value(2).toString()};
     return res;
 }

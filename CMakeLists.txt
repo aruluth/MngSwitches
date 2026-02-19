@@ -30,6 +30,10 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         dbcomms.h dbcomms.cpp
         allconnswidget.h allconnswidget.cpp
         switchconnstablemodel.h switchconnstablemodel.cpp
+        importwidget.h importwidget.cpp importwidget.ui
+        switchSpecific/eltexmes1124.h switchSpecific/eltexmes1124.cpp
+        switchSpecific/AbstractSwitchParser.h
+        switchSpecific/snr_s2985g.h switchSpecific/snr_s2985g.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

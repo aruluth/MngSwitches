@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QSqlDatabase>
+#include <QSqlQuery>
 #include <map>
 // #include <vector>
 
@@ -52,17 +53,17 @@ public:
     explicit DBComms(
         QString file = "./db.sqlite",
         QObject *parent = nullptr);
-    ~DBComms();
+    ~DBComms() override;
 
-    const QStringList getStreetList() const;
-    const QStringList getBuildingsForStreet(const QString& street) const;
+    [[nodiscard]] QStringList getStreetList() const;
+    [[nodiscard]] QStringList getBuildingsForStreet(const QString& street) const;
     std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr);
 
 
     std::map<QString, bool> getPortsForSwitch(const QString& sw);
     int addUser(const User&);
     bool addUserHw(const User&, const UserHW&);
-    bool addUserHw(int uid, const UserHW&);
+    bool addUserHw(int uid, const UserHW&) const;
     bool addSwitchModel(const SwitchModel&);
     bool installSwitch(const SwitchModel&,
                        const PhysAddress&,
@@ -71,21 +72,25 @@ public:
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     const QString addrToString(const PhysAddress&);
 
-    QStringList getSwitchTypes();
+    QStringList getSwitchTypes() const;
 
 
     std::map<QString, std::map<QString, int>>
-        getSwitchConnectionsOfType(const QString &model);
+        getSwitchConnectionsOfType(const QString &model) const;
 
-    QStringList getSwitchModelPorts(const QString &);
-    QStringList getSwitchesOfModel(const QString &);
+    QStringList getSwitchModelPorts(const QString &) const;
+    QStringList getSwitchesOfModel(const QString &) const;
+
+    QMap<QString, QPair<int, QString>> getMacAddrsInfo(const QList<QStringView> &) const;
 private:
     void updateSwitches();
     QSqlDatabase db;
-    const QStringList queryList(const QString& q) const;
+
+    [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
+
     std::vector<SwitchInfo> switches;
     std::vector<SwitchModel> models;
-    int addAddress(const PhysAddress&);
+    int addAddress(const PhysAddress&) const;
 signals:
 };
 

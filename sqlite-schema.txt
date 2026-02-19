@@ -1,0 +1,218 @@
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE SwitchModel(
+        Type text not null,
+        Capacity int not null check(Capacity > 4),
+        Brand text,
+        Model text,
+        ID int primary key autoincrement
+);
+INSERT INTO SwitchModel VALUES('Eltex MES1124',26,'Eltex','MES1124',0);
+INSERT INTO SwitchModel VALUES('SNR-S2985G-24T-POE-E',28,'SNR','S2985G-24T-POE-E',1);
+CREATE TABLE Streets (
+        Title TEXT NOT NULL,
+        CONSTRAINT Streets_PK PRIMARY KEY (Title)
+);
+INSERT INTO Streets VALUES('Проспект Первого');
+INSERT INTO Streets VALUES('Улица Второго');
+INSERT INTO Streets VALUES('Переулок Третьего');
+INSERT INTO Streets VALUES('Истинная');
+CREATE TABLE Buildings (
+        Street TEXT NOT NULL,
+        HouseNo TEXT NOT NULL,
+        CONSTRAINT Buildings_PK PRIMARY KEY (Street,HouseNo),
+        CONSTRAINT Buildings_Streets_FK FOREIGN KEY (Street) REFERENCES Streets(Title) ON UPDATE CASCADE
+);
+INSERT INTO Buildings VALUES('Проспект Первого','1');
+INSERT INTO Buildings VALUES('Проспект Первого','2');
+INSERT INTO Buildings VALUES('Улица Второго','3');
+INSERT INTO Buildings VALUES('Переулок Третьего','4');
+INSERT INTO Buildings VALUES('Улица Второго','2');
+INSERT INTO Buildings VALUES('Истинная','55/3');
+INSERT INTO Buildings VALUES('Истинная','55/2');
+CREATE TABLE SwitchPorts(
+        ID int REFERENCES SwitchModel(ID) on update cascade not null,
+        PortDesc text,
+        IsUplink int default false,
+        constraint SPorts_PK primary key (ID, PortDesc)
+);
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/1');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/2');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/3');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/4');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/5');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/6');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/7');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/8');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/9');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/10');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/11');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/12');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/13');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/14');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/15');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/16');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/17');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/18');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/19');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/20');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/21');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/22');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/23');
+INSERT INTO SwitchPorts VALUES(0,'fa1/0/24');
+INSERT INTO SwitchPorts VALUES(0,'gi1/0/1', true);
+INSERT INTO SwitchPorts VALUES(0,'gi1/0/2', true);
+INSERT INTO SwitchPorts VALUES(1,'1/0/1');
+INSERT INTO SwitchPorts VALUES(1,'1/0/2');
+INSERT INTO SwitchPorts VALUES(1,'1/0/3');
+INSERT INTO SwitchPorts VALUES(1,'1/0/4');
+INSERT INTO SwitchPorts VALUES(1,'1/0/5');
+INSERT INTO SwitchPorts VALUES(1,'1/0/6');
+INSERT INTO SwitchPorts VALUES(1,'1/0/7');
+INSERT INTO SwitchPorts VALUES(1,'1/0/8');
+INSERT INTO SwitchPorts VALUES(1,'1/0/9');
+INSERT INTO SwitchPorts VALUES(1,'1/0/10');
+INSERT INTO SwitchPorts VALUES(1,'1/0/11');
+INSERT INTO SwitchPorts VALUES(1,'1/0/12');
+INSERT INTO SwitchPorts VALUES(1,'1/0/13');
+INSERT INTO SwitchPorts VALUES(1,'1/0/14');
+INSERT INTO SwitchPorts VALUES(1,'1/0/15');
+INSERT INTO SwitchPorts VALUES(1,'1/0/16');
+INSERT INTO SwitchPorts VALUES(1,'1/0/17');
+INSERT INTO SwitchPorts VALUES(1,'1/0/18');
+INSERT INTO SwitchPorts VALUES(1,'1/0/19');
+INSERT INTO SwitchPorts VALUES(1,'1/0/20');
+INSERT INTO SwitchPorts VALUES(1,'1/0/21');
+INSERT INTO SwitchPorts VALUES(1,'1/0/22');
+INSERT INTO SwitchPorts VALUES(1,'1/0/23');
+INSERT INTO SwitchPorts VALUES(1,'1/0/24');
+INSERT INTO SwitchPorts VALUES(1,'1/0/25', true);
+INSERT INTO SwitchPorts VALUES(1,'1/0/26', true);
+INSERT INTO SwitchPorts VALUES(1,'1/0/27', true);
+INSERT INTO SwitchPorts VALUES(1,'1/0/28', true);
+CREATE TABLE Connections (
+        SwitchMAC text not NULL,
+        UserHwMAC text not null,
+        Port int not null,
+        Description text,
+        constraint Conn_FK_SID foreign key (SwitchMAC) references InstalledSwitch(MACaddr),
+        constraint Conn_FK_UID FOREIGN key (UserHwMAC) references UserHardware(MACaddr),
+        constraint Conn_FK_Port foreign key (Port) references SwitchPorts(ROWID),
+        constraint Conn_PK_SUID primary key (SwitchMAC, UserHwMAC)
+);
+INSERT INTO Connections VALUES('AB:CD:EF:AB:CD:EF','32:32:32:32:32:32',1,'Vimes');
+INSERT INTO Connections VALUES('AB:CD:EF:AB:CD:EF','23:23:23:23:23:23',2,'');
+INSERT INTO Connections VALUES('AB:CD:EF:AB:CD:EF','12:12:12:12:12:12',12,'Thd');
+INSERT INTO Connections VALUES('FE:FE:FE:FE:FE:FE','15:15:15:15:15:15',37,'room 3 Val 1st');
+CREATE TABLE IF NOT EXISTS "Users"(
+	Surname text,
+	Name text, 
+	Patronym text,
+	IIN text UNIQUE not null, 
+	ID integer primary key autoincrement
+);
+INSERT INTO Users VALUES('V'. 'V', 'G','13',1);
+INSERT INTO Users VALUES('Vimes', 'Sam',null, '14',2);
+INSERT INTO Users VALUES('Prokopyev', 'Prokopiy', 'Prokopyich', '15',3);
+INSERT INTO Users VALUES('Alucard', 'Dalv', null, '16',4);
+INSERT INTO Users VALUES('UB', 'Val 1st', null, '010101512312',5);
+CREATE TABLE IF NOT EXISTS "UserHardware"(
+        Description text, 
+        MACaddr text unique not null primary key,
+        User int references Users(ID) on delete cascade not null,
+        InstallAddress int references Buildings(ROWID) not null,
+        RoomNo int);
+INSERT INTO UserHardware VALUES('Prokopyev R1','23:23:23:23:23:23',3,2,1);
+INSERT INTO UserHardware VALUES('Vimes R2','32:32:32:32:32:32',2,2,2);
+INSERT INTO UserHardware VALUES('Vimes R1','12:12:12:12:12:12',2,1,3);
+INSERT INTO UserHardware VALUES('Val 1st apt 3','15:15:15:15:15:15',5,6,3);
+CREATE TABLE IF NOT EXISTS "InstalledSwitch" (
+        ID INT not null,
+        Title TEXT not null,
+        SerialNo TEXT,
+        IPaddr TEXT,
+        MACaddr TEXT not null,
+        AddrIndex INT not null,
+        Description text,
+        CONSTRAINT InstalledSwitch_PK PRIMARY KEY (MACaddr),
+        CONSTRAINT InstalledSwitch_FK FOREIGN KEY (AddrIndex) REFERENCES Buildings(ROWID),
+        CONSTRAINT InstalledSwitch_SwitchModel_FK FOREIGN KEY (ID) REFERENCES SwitchModel(ID) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+INSERT INTO InstalledSwitch VALUES(0,'Sw.0.220','1234','10.0.0.1','AB:CD:EF:AB:CD:EF',1,'Switch at Pervogo 1');
+INSERT INTO InstalledSwitch VALUES(1,'Sw.0.221','5789','10.0.0.129','FE:FE:FE:FE:FE:FE',2,'Switch at Vtorogo 3');
+
+create table if not exists 'BrokenPorts' (
+		SwitchMAC text not null,
+		Port int not null,
+		constraint Broken_PK primary key (SwitchMAC, Port),
+		constraint Broken_MAC_FK foreign key (SwitchMAC) references InstalledSwitch(MACaddr),
+		constraint Broken_Port_FK foreign key (Port) references SwitchPorts (rowid)
+);
+
+CREATE VIEW UserInfoAndHardware as
+        select 
+                uh.Description,
+                uh.MACaddr,
+                u.Name,
+                u.rowid as UserID,
+                b.Street as AddrStreet,
+                b.HouseNo as AddrBuilding,
+                uh.RoomNo as AddrApt
+        from UserHardware uh 
+                join Users u on u.ID == uh.User
+                join Buildings b on b.rowid == uh.InstallAddress;
+CREATE VIEW InstalledSwitchesFullInfo as select 
+        (select s.Type from SwitchModel s where s.ID == i.ID) as Type, 
+        (select s.Capacity from SwitchModel s where i.ID == s.ID) as Capacity,
+        (select count(*) from Connections c where c.SwitchMAC == i.MACaddr) as Used,
+        i.Title,
+        i.SerialNo,
+        i.IPaddr,
+        i.MACaddr,
+        i.Description, 
+        b.Street,
+        b.HouseNo 
+from InstalledSwitch i join Buildings b  on b.rowid==i.AddrIndex;
+CREATE VIEW AllSwitchesPorts as 
+        with connsJswitch as (select * from Connections c 
+                                                        join InstalledSwitch ins on c.SwitchMAC == ins.MACaddr
+                                                        join UserHardware uh on c.UserHwMAC == uh.MACaddr),
+                 switchJports as (select *, sp.ROWID as ind from InstalledSwitch t 
+                                                        join SwitchPorts sp on t.ID == sp.ID)
+        select 
+                sp.ID as ModelID,
+                sp.Title,
+                sp.MACaddr,  
+                sp.PortDesc,  
+                cs.Description,
+                cs.UserHwMAC,
+                cs."User" as UserID
+        from switchJports sp full join connsJswitch cs 
+                on sp.MACaddr == cs.MACaddr and cs.Port == sp.ind;
+
+CREATE TRIGGER checkIfPortIsUsed before INSERT on Connections 
+begin
+        select raise(FAIL, 'this port is already in use')
+        from Connections cs where new.Port == cs.Port and new.SwitchMAC == cs.SwitchMAC;
+end;
+CREATE TRIGGER checkIfPortExists before insert on Connections
+when new.Port not in (
+        select sp.ROWID from SwitchPorts sp join InstalledSwitch ins 
+        on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
+begin
+        select raise(FAIL, 'no such port for this type of switch');
+end;
+CREATE TRIGGER checkIfBrokenPortExists before insert on BrokenPorts
+when new.Port not in (
+        select sp.ROWID from SwitchPorts sp join InstalledSwitch ins 
+        on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
+begin
+        select raise(FAIL, 'no such port for this type of switch');
+end;
+create trigger checkIfPortNotBroken before insert on Connections
+begin
+		select raise(FAIL, 'selected port is broken')
+		from BrokenPorts br where br.Port == new.Port and new.SwitchMAC == br.SwitchMAC;
+end;
+
+COMMIT;

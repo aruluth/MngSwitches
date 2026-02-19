@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "./ui_mainwindow.h"
 #include "adduserform.h"
+#include "importwidget.h"
 #include <QLayout>
 #include <QStackedWidget>
 #include <QStackedLayout>
@@ -25,14 +26,18 @@ MainWindow::MainWindow(QWidget *parent)
 
     wAddUser = new AddUserForm(db, this);
     wAllConnections = new AllConnsWidget(db, this);
+    wImport = new ImportWidget(db, this);
 
     stackedWidget->addWidget(wAllConnections);
     stackedWidget->addWidget(wAddUser);
+    stackedWidget->addWidget(wImport);
 
     connect(bAddUser, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wAddUser);});
     connect(bSwitchConnections, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wAllConnections);});
+    connect(bImport, &QPushButton::clicked, this,
+            [&]{stackedWidget->setCurrentWidget(wImport);});
 
     // connect(this, &MainWindow::resizeEvent, this, &MainWindow::resizeDocks);//
 }
