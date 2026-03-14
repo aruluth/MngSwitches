@@ -10,7 +10,10 @@
 
 #include <QDebug>
 #include <QObject>
-// #include "adduserform.moc"
+
+#include "util/userform.h"
+#include "util/userhardwareform.h"
+
 CustomCBox::CustomCBox(QWidget* parent, QStringList completions)
     : QComboBox(parent) {
     addItems(completions);
@@ -36,13 +39,27 @@ AddUserForm::AddUserForm(
     , db(db)
 {
     ui->setupUi(this);
+
+    fHardware = new UserHardwareForm(db, this);
+    fUser = new UserForm(db, this);
+
+    ui->horizontalLayout_2->addWidget(fUser);
+    ui->horizontalLayout_2->addWidget(fHardware);
+
+    connect(fHardware,
+            &UserHardwareForm::addressChosen,
+            this,
+            qOverload<const DBComms::PhysAddress&>
+                (&AddUserForm::setSwitchesCompleter));
+
+
     // QStringList streetList = db->getStreetList();
     lStreet = new CustomCBox(this, db->getStreetList());
     ui->NameForm->addWidget(lStreet);
     connect(lStreet, &QComboBox::currentTextChanged,
             this, &AddUserForm::setBuildingsCompleter);
     connect(ui->lHouseNo, &QComboBox::editTextChanged,
-            this, &AddUserForm::setSwitchesCompleter);
+            this, qOverload<>(&AddUserForm::setSwitchesCompleter));
     connect(ui->cSwitch, &QComboBox::currentTextChanged,
             this, &AddUserForm::setPortsCompleter);
     connect(ui->pushButton, &QPushButton::clicked,
@@ -67,11 +84,16 @@ void AddUserForm::setBuildingsCompleter(const QString& text) {
 }
 
 void AddUserForm::setSwitchesCompleter() {
+    setSwitchesCompleter({lStreet->currentText(),
+                          ui->lHouseNo->currentText()});
+    // auto completer = new QCompleter(std::move())
+}
+
+void AddUserForm::setSwitchesCompleter(const DBComms::PhysAddress& addr)
+{
     ui->cSwitch->clear();
     auto switchesList =
-        db->getSwitchesAt(
-            {lStreet->currentText(),
-             ui->lHouseNo->currentText()});
+        db->getSwitchesAt(addr);
     auto* model = qobject_cast<QStandardItemModel*>
         (ui->cSwitch->model());
 
@@ -80,7 +102,6 @@ void AddUserForm::setSwitchesCompleter() {
         ui->cSwitch->addItem(a.title);
         model->item(t)->setEnabled(a.capacity > a.used);
     }
-    // auto completer = new QCompleter(std::move())
 }
 
 void AddUserForm::setPortsCompleter(const QString& sw) {
@@ -104,6 +125,7 @@ void AddUserForm::saveUserInfo() {
 
     bool apartNotEmpty = !ui->lApartNo->text().isEmpty();
     bool nameNotEmpty = !ui->lName->text().isEmpty();
+    bool surnameNotEmpty = !ui->lSurname->text().isEmpty();
 
     if (!(correctIIN && correctMAC && apartNotEmpty && nameNotEmpty)) {
         ui->pushButton->setText("mistaek");
@@ -113,7 +135,11 @@ void AddUserForm::saveUserInfo() {
     const auto& sw = ui->cSwitch->currentText();
     const auto& port = ui->cPort->currentText();
 
-    DBComms::User user{ui->lName->text(), IIN};
+    DBComms::User user{
+        ui->lSurname->text(),
+        ui->lName->text(),
+        ui->lPatronym->text(),
+        IIN};
     DBComms::PhysAddress addr{lStreet->currentText(),
                               ui->lHouseNo->currentText()};
     DBComms::UserHW uRouter{

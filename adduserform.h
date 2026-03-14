@@ -2,6 +2,8 @@
 #define ADDUSERFORM_H
 
 #include "dbcomms.h"
+#include "util/userform.h"
+#include "util/userhardwareform.h"
 
 #include <QComboBox>
 #include <QSqlDatabase>
@@ -33,8 +35,11 @@ private:
     DBComms* db;
     
     CustomCBox *lStreet;
+    UserForm *fUser;
+    UserHardwareForm *fHardware;
 private slots:
     void setSwitchesCompleter();
+    void setSwitchesCompleter(const DBComms::PhysAddress&);
     void setBuildingsCompleter(const QString&);
     void setPortsCompleter(const QString&);
     void saveUserInfo();

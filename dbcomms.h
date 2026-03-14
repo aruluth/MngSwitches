@@ -11,14 +11,14 @@ class DBComms : public QObject
 {
     Q_OBJECT
 public:
-    struct User { // ~1300
+    struct User { // 1300
         QString surname;
         QString name;
         QString patronym;
         QString iin;
     };
 
-    struct PhysAddress { // ~500
+    struct PhysAddress { // 500
         QString street;
         QString buildingID;
     };
@@ -38,8 +38,9 @@ public:
         int id;
     };
 
-    struct SwitchInfo { // ~300
+    struct SwitchInfo { // 300
         QString model;
+        int modelID;
         int capacity;
         int used;
         QString title;
@@ -48,6 +49,10 @@ public:
         QString mac;
         QString description;
         PhysAddress address;
+
+        bool operator<(const SwitchInfo& r) {
+            return this->title < r.title;
+        }
     };
 
     explicit DBComms(
@@ -57,7 +62,7 @@ public:
 
     [[nodiscard]] QStringList getStreetList() const;
     [[nodiscard]] QStringList getBuildingsForStreet(const QString& street) const;
-    std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr);
+    std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr) const;
 
 
     std::map<QString, bool> getPortsForSwitch(const QString& sw);
@@ -69,21 +74,33 @@ public:
                        const PhysAddress&,
                        const SwitchInfo&);
 
+    std::optional<User> findUserByIin(const QString& iin);
+    std::optional<User> findUserByID(int);
+
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     const QString addrToString(const PhysAddress&);
 
-    QStringList getSwitchTypes() const;
+    const std::vector<SwitchModel> &getSwitchTypes() const ;
 
 
     std::map<QString, std::map<QString, int>>
-        getSwitchConnectionsOfType(const QString &model) const;
+        getSwitchConnectionsOfType(const SwitchModel &model) const;
 
-    QStringList getSwitchModelPorts(const QString &) const;
-    QStringList getSwitchesOfModel(const QString &) const;
+    QStringList getSwitchModelPorts(const SwitchModel &) const;
+    QStringList getSwitchesOfModel(const SwitchModel &) const;
 
     QMap<QString, QPair<int, QString>> getMacAddrsInfo(const QList<QStringView> &) const;
+    QMap<QString, QSet<QString>> getBrokenPorts(const SwitchModel &);
+    void breakPort(const QString& sw, const QString& port);
+    void unbreakPort(const QString& sw, const QString& port);
+    const std::vector<DBComms::SwitchInfo> &getSwitches() const;
+    QStringList getUplinkPorts(const SwitchModel &model) const;
+    QStringList getUplinkPorts(const SwitchInfo &model) const;
+
+    void disconnectFromSwitchPort(const QString&, const QString&);
 private:
     void updateSwitches();
+    void updateSModels();
     QSqlDatabase db;
 
     [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
@@ -91,6 +108,23 @@ private:
     std::vector<SwitchInfo> switches;
     std::vector<SwitchModel> models;
     int addAddress(const PhysAddress&) const;
+
+    template <typename T>
+    std::optional<DBComms::User> findUserBy(QString field, T val) {
+        QSqlQuery query;
+        query.prepare("select * from Users where " + field + " == ?;");
+        query.bindValue(0, val);
+        query.exec();
+        if (!query.size())
+            return std::nullopt;
+        query.next();
+        return User {
+            query.value("Surname").toString(),
+            query.value("Name").toString(),
+            query.value("Patronym").toString(),
+            query.value("IIN").toString()
+        };
+    }
 signals:
 };
 

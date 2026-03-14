@@ -1,0 +1,69 @@
+#include "userhardwareform.h"
+#include "ui_userhardwareform.h"
+
+UserHardwareForm::UserHardwareForm(
+    DBComms* db,
+    QWidget *parent)
+    : QWidget(parent)
+    , ui(new Ui::UserHardwareForm)
+    , db(db)
+{
+    ui->setupUi(this);
+
+    lStreet = new StreetComboBox(this, db->getStreetList());
+
+    ui->formLayout->insertRow(1, tr("Street"), lStreet);
+
+    connect(lStreet, &QComboBox::currentTextChanged,
+            this, &UserHardwareForm::setBuildingsCompleter);
+    connect(ui->lHouseNo, &QComboBox::editTextChanged,
+            this, [this]{emit addressChosen(address());});
+}
+
+void UserHardwareForm::presetMac(const QString& mac)
+{
+    ui->lUserMAC->setText(mac);
+    ui->lUserMAC->setEnabled(false);
+}
+
+void UserHardwareForm::presetAddr(const DBComms::PhysAddress& addr)
+{
+    ui->lHouseNo->setCurrentText(addr.buildingID);
+    lStreet->setCurrentText(addr.street);
+}
+
+UserHardwareForm::~UserHardwareForm()
+{
+    delete ui;
+}
+
+QString UserHardwareForm::street() const
+{
+    return lStreet->currentText();
+}
+
+QString UserHardwareForm::house() const
+{
+    return ui->lHouseNo->currentText();
+}
+
+int UserHardwareForm::room() const
+{
+    return ui->lApartNo->text().toInt();
+}
+
+QString UserHardwareForm::mac() const
+{
+    return ui->lUserMAC->text();
+}
+
+DBComms::PhysAddress UserHardwareForm::address() const
+{
+    return {street(), house()};
+}
+
+void UserHardwareForm::setBuildingsCompleter(const QString& street) {
+    auto buildingList = db->getBuildingsForStreet(street);
+    ui->lHouseNo->clear();
+    ui->lHouseNo->addItems(buildingList);
+}

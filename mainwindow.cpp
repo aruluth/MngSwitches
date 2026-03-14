@@ -5,6 +5,7 @@
 #include <QLayout>
 #include <QStackedWidget>
 #include <QStackedLayout>
+#include <QFileDialog>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -12,7 +13,13 @@ MainWindow::MainWindow(QWidget *parent)
 {
 
     ui->setupUi(this);
-    db = new DBComms("db.sqlite", this);
+    auto openfile = QFileDialog::getOpenFileName(
+        this,
+        tr("Open sqlite db file..."),
+        ".",
+        "db (*.sqlite)");
+
+    db = new DBComms(openfile, this);
 
     stackedWidget = ui->stackedWidget;
 

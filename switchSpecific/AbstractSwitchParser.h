@@ -10,9 +10,12 @@ protected:
 
     using string = QString;
 
-    using Port2Mac = QMap<stringView, QList<QStringView>>;
+    using Port2Mac = QMap<string, QList<string>>;
 
-    // std::map<std::string_view, std::vector<std::string_view>>;
+    // data = header + info
+    // we ignore vlans and types, only care for macs and ports, therefore
+    // fieldIndexes is a pair of (port, mac) indexes in the table
+    // returns map<port, mac[]>
 
     [[nodiscard]] Port2Mac parseSeparateFields(
             stringView data,
@@ -26,10 +29,17 @@ protected:
 
         for (; lineIt != lines.end(); ++lineIt) {
             auto fields = lineIt->tokenize(QChar(' '), Qt::SkipEmptyParts).toContainer();
-            res[fields[fieldIndexes.first]].push_back(fields[fieldIndexes.second]);
+            auto port = fields[fieldIndexes.first].toString();
+            auto mac = fields[fieldIndexes.second];
+            res[port].push_back(normalizeMAC(mac));
         }
         return res;
     }
+
+    // i want my MACs to be in the same form: AB:CD:EF:12:34:56
+    // the ones provided may be all lowercase
+    // or have - instead of : as separators
+    [[nodiscard]] virtual string normalizeMAC(stringView mac) const = 0;
 public:
     AbstractSwitchParser(QString self) : self(std::move(self)) {};
     [[nodiscard]] virtual Port2Mac parseARP(const string& data) const = 0;

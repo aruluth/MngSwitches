@@ -11,7 +11,7 @@ class SwitchConnsTableModel : public QAbstractTableModel
     Q_OBJECT
 public:
     explicit SwitchConnsTableModel(
-        const QString& switchModelId,
+        const DBComms::SwitchModel& switchModel,
         DBComms* db,
         QObject *parent = nullptr);
 
@@ -25,12 +25,15 @@ public:
         int section,
         Qt::Orientation orientation,
         int role = Qt::DisplayRole) const override;
-
+    
+    void breakPort(const QModelIndex&);
+    void disconnectUser(const QModelIndex&);
 private:
     DBComms* db;
     QStringList ports;
     QStringList switches;
     std::map<QString, std::map<QString, int>> conns;
+    QMap<QString, QSet<QString>> broken;
 };
 
 #endif // SWITCHCONNSTABLEMODEL_H

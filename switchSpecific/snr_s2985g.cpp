@@ -1,6 +1,13 @@
 #include "snr_s2985g.h"
 
-AbstractSwitchParser::Port2Mac SNR_S2985G::parseARP(const string & data) const
+
+// Vlan Mac Address                 Type    Creator   Ports
+// ---- --------------------------- ------- -------------------------------------
+// 1    cc-9d-a2-14-2a-00           DYNAMIC Hardware Ethernet1/0/23
+// 287  f8-f0-82-7d-05-a0           STATIC  System   CPU
+// 1710 00-1a-81-00-6e-17           DYNAMIC Hardware Ethernet1/0/25
+
+SNR_S2985G::Port2Mac SNR_S2985G::parseARP(const string & data) const
 {
     auto res = parseSeparateFields(data, {4, 1}, 2);
     auto ports = res.keys();
@@ -11,6 +18,13 @@ AbstractSwitchParser::Port2Mac SNR_S2985G::parseARP(const string & data) const
             port.slice(prefixToDelete.size());
         res[port] = mac;
     }
+    return res;
+}
+
+SNR_S2985G::string SNR_S2985G::normalizeMAC(stringView mac) const {
+    auto res = mac.toString();
+    res = res.toUpper();
+    res.replace('-', ':');
     return res;
 }
 

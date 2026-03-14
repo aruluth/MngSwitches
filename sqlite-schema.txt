@@ -5,7 +5,7 @@ CREATE TABLE SwitchModel(
         Capacity int not null check(Capacity > 4),
         Brand text,
         Model text,
-        ID int primary key autoincrement
+        ID integer primary key autoincrement
 );
 INSERT INTO SwitchModel VALUES('Eltex MES1124',26,'Eltex','MES1124',0);
 INSERT INTO SwitchModel VALUES('SNR-S2985G-24T-POE-E',28,'SNR','S2985G-24T-POE-E',1);
@@ -34,62 +34,65 @@ CREATE TABLE SwitchPorts(
         ID int REFERENCES SwitchModel(ID) on update cascade not null,
         PortDesc text,
         IsUplink int default false,
-        constraint SPorts_PK primary key (ID, PortDesc)
+        row integer primary key autoincrement,
+        unique (ID, PortDesc)
 );
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/1');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/2');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/3');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/4');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/5');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/6');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/7');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/8');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/9');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/10');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/11');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/12');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/13');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/14');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/15');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/16');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/17');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/18');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/19');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/20');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/21');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/22');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/23');
-INSERT INTO SwitchPorts VALUES(0,'fa1/0/24');
-INSERT INTO SwitchPorts VALUES(0,'gi1/0/1', true);
-INSERT INTO SwitchPorts VALUES(0,'gi1/0/2', true);
-INSERT INTO SwitchPorts VALUES(1,'1/0/1');
-INSERT INTO SwitchPorts VALUES(1,'1/0/2');
-INSERT INTO SwitchPorts VALUES(1,'1/0/3');
-INSERT INTO SwitchPorts VALUES(1,'1/0/4');
-INSERT INTO SwitchPorts VALUES(1,'1/0/5');
-INSERT INTO SwitchPorts VALUES(1,'1/0/6');
-INSERT INTO SwitchPorts VALUES(1,'1/0/7');
-INSERT INTO SwitchPorts VALUES(1,'1/0/8');
-INSERT INTO SwitchPorts VALUES(1,'1/0/9');
-INSERT INTO SwitchPorts VALUES(1,'1/0/10');
-INSERT INTO SwitchPorts VALUES(1,'1/0/11');
-INSERT INTO SwitchPorts VALUES(1,'1/0/12');
-INSERT INTO SwitchPorts VALUES(1,'1/0/13');
-INSERT INTO SwitchPorts VALUES(1,'1/0/14');
-INSERT INTO SwitchPorts VALUES(1,'1/0/15');
-INSERT INTO SwitchPorts VALUES(1,'1/0/16');
-INSERT INTO SwitchPorts VALUES(1,'1/0/17');
-INSERT INTO SwitchPorts VALUES(1,'1/0/18');
-INSERT INTO SwitchPorts VALUES(1,'1/0/19');
-INSERT INTO SwitchPorts VALUES(1,'1/0/20');
-INSERT INTO SwitchPorts VALUES(1,'1/0/21');
-INSERT INTO SwitchPorts VALUES(1,'1/0/22');
-INSERT INTO SwitchPorts VALUES(1,'1/0/23');
-INSERT INTO SwitchPorts VALUES(1,'1/0/24');
-INSERT INTO SwitchPorts VALUES(1,'1/0/25', true);
-INSERT INTO SwitchPorts VALUES(1,'1/0/26', true);
-INSERT INTO SwitchPorts VALUES(1,'1/0/27', true);
-INSERT INTO SwitchPorts VALUES(1,'1/0/28', true);
+INSERT INTO SwitchPorts(ID, PortDesc) VALUES
+        (0,'fa1/0/1'),
+        (0,'fa1/0/2'),
+        (0,'fa1/0/3'),
+        (0,'fa1/0/4'),
+        (0,'fa1/0/5'),
+        (0,'fa1/0/6'),
+        (0,'fa1/0/7'),
+        (0,'fa1/0/8'),
+        (0,'fa1/0/9'),
+        (0,'fa1/0/10'),
+        (0,'fa1/0/11'),
+        (0,'fa1/0/12'),
+        (0,'fa1/0/13'),
+        (0,'fa1/0/14'),
+        (0,'fa1/0/15'),
+        (0,'fa1/0/16'),
+        (0,'fa1/0/17'),
+        (0,'fa1/0/18'),
+        (0,'fa1/0/19'),
+        (0,'fa1/0/20'),
+        (0,'fa1/0/21'),
+        (0,'fa1/0/22'),
+        (0,'fa1/0/23'),
+        (0,'fa1/0/24');
+INSERT INTO SwitchPorts(ID, PortDesc, IsUplink) VALUES(0,'gi1/0/1', true);
+INSERT INTO SwitchPorts(ID, PortDesc, IsUplink) VALUES(0,'gi1/0/2', true);
+INSERT INTO SwitchPorts(ID, PortDesc) VALUES
+        (1,'1/0/1'),
+        (1,'1/0/2'),
+        (1,'1/0/3'),
+        (1,'1/0/4'),
+        (1,'1/0/5'),
+        (1,'1/0/6'),
+        (1,'1/0/7'),
+        (1,'1/0/8'),
+        (1,'1/0/9'),
+        (1,'1/0/10'),
+        (1,'1/0/11'),
+        (1,'1/0/12'),
+        (1,'1/0/13'),
+        (1,'1/0/14'),
+        (1,'1/0/15'),
+        (1,'1/0/16'),
+        (1,'1/0/17'),
+        (1,'1/0/18'),
+        (1,'1/0/19'),
+        (1,'1/0/20'),
+        (1,'1/0/21'),
+        (1,'1/0/22'),
+        (1,'1/0/23'),
+        (1,'1/0/24');
+INSERT INTO SwitchPorts(ID, PortDesc, IsUplink) VALUES(1,'1/0/25', true);
+INSERT INTO SwitchPorts(ID, PortDesc, IsUplink) VALUES(1,'1/0/26', true);
+INSERT INTO SwitchPorts(ID, PortDesc, IsUplink) VALUES(1,'1/0/27', true);
+INSERT INTO SwitchPorts(ID, PortDesc, IsUplink) VALUES(1,'1/0/28', true);
 CREATE TABLE Connections (
         SwitchMAC text not NULL,
         UserHwMAC text not null,
@@ -97,7 +100,7 @@ CREATE TABLE Connections (
         Description text,
         constraint Conn_FK_SID foreign key (SwitchMAC) references InstalledSwitch(MACaddr),
         constraint Conn_FK_UID FOREIGN key (UserHwMAC) references UserHardware(MACaddr),
-        constraint Conn_FK_Port foreign key (Port) references SwitchPorts(ROWID),
+        constraint Conn_FK_Port foreign key (Port) references SwitchPorts(row),
         constraint Conn_PK_SUID primary key (SwitchMAC, UserHwMAC)
 );
 INSERT INTO Connections VALUES('AB:CD:EF:AB:CD:EF','32:32:32:32:32:32',1,'Vimes');
@@ -111,7 +114,7 @@ CREATE TABLE IF NOT EXISTS "Users"(
 	IIN text UNIQUE not null, 
 	ID integer primary key autoincrement
 );
-INSERT INTO Users VALUES('V'. 'V', 'G','13',1);
+INSERT INTO Users VALUES('V', 'V', 'G','13',1);
 INSERT INTO Users VALUES('Vimes', 'Sam',null, '14',2);
 INSERT INTO Users VALUES('Prokopyev', 'Prokopiy', 'Prokopyich', '15',3);
 INSERT INTO Users VALUES('Alucard', 'Dalv', null, '16',4);
@@ -146,7 +149,7 @@ create table if not exists 'BrokenPorts' (
 		Port int not null,
 		constraint Broken_PK primary key (SwitchMAC, Port),
 		constraint Broken_MAC_FK foreign key (SwitchMAC) references InstalledSwitch(MACaddr),
-		constraint Broken_Port_FK foreign key (Port) references SwitchPorts (rowid)
+                constraint Broken_Port_FK foreign key (Port) references SwitchPorts (row)
 );
 
 CREATE VIEW UserInfoAndHardware as
@@ -154,7 +157,7 @@ CREATE VIEW UserInfoAndHardware as
                 uh.Description,
                 uh.MACaddr,
                 u.Name,
-                u.rowid as UserID,
+                u.ID as UserID,
                 b.Street as AddrStreet,
                 b.HouseNo as AddrBuilding,
                 uh.RoomNo as AddrApt
@@ -177,18 +180,19 @@ CREATE VIEW AllSwitchesPorts as
         with connsJswitch as (select * from Connections c 
                                                         join InstalledSwitch ins on c.SwitchMAC == ins.MACaddr
                                                         join UserHardware uh on c.UserHwMAC == uh.MACaddr),
-                 switchJports as (select *, sp.ROWID as ind from InstalledSwitch t 
+                 switchJports as (select * from InstalledSwitch t
                                                         join SwitchPorts sp on t.ID == sp.ID)
         select 
                 sp.ID as ModelID,
                 sp.Title,
                 sp.MACaddr,  
                 sp.PortDesc,  
+                sp.row,
                 cs.Description,
                 cs.UserHwMAC,
                 cs."User" as UserID
         from switchJports sp full join connsJswitch cs 
-                on sp.MACaddr == cs.MACaddr and cs.Port == sp.ind;
+                on sp.MACaddr == cs.MACaddr and cs.Port == sp.row;
 
 CREATE TRIGGER checkIfPortIsUsed before INSERT on Connections 
 begin
@@ -197,14 +201,14 @@ begin
 end;
 CREATE TRIGGER checkIfPortExists before insert on Connections
 when new.Port not in (
-        select sp.ROWID from SwitchPorts sp join InstalledSwitch ins 
+        select sp.row from SwitchPorts sp join InstalledSwitch ins
         on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
 begin
         select raise(FAIL, 'no such port for this type of switch');
 end;
 CREATE TRIGGER checkIfBrokenPortExists before insert on BrokenPorts
 when new.Port not in (
-        select sp.ROWID from SwitchPorts sp join InstalledSwitch ins 
+        select sp.row from SwitchPorts sp join InstalledSwitch ins
         on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
 begin
         select raise(FAIL, 'no such port for this type of switch');
