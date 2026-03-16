@@ -23,6 +23,7 @@ public:
     QString patronym() const;
 
     DBComms::User user() const;
+    void presetUserID(int);
 private:
     Ui::UserForm *ui;
     DBComms* db;

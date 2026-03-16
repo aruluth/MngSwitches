@@ -2,6 +2,7 @@
 #define ALLCONNSWIDGET_H
 
 #include "dbcomms.h"
+#include "util/addnewuserdialog.h"
 
 #include <QVBoxLayout>
 #include <QWidget>
@@ -17,6 +18,7 @@ public:
 signals:
 private:
     QVBoxLayout *vlayout;
+    AddNewUserDialog *dialog;
 };
 
 #endif // ALLCONNSWIDGET_H

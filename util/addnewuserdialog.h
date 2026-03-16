@@ -22,7 +22,8 @@ public:
 
     void presetMac(const QString& mac);
     void presetAddr(const DBComms::PhysAddress& addr);
-    void presetUserID();
+    void presetUserID(int uid);
+    void presetUserHw(const DBComms::UserHW& hw);
 
 signals:
     void passUserData(QPair<int, DBComms::User>);

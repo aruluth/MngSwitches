@@ -75,7 +75,7 @@
       <bool>true</bool>
      </property>
      <property name="insertPolicy">
-      <enum>QComboBox::NoInsert</enum>
+      <enum>QComboBox::InsertPolicy::NoInsert</enum>
      </property>
     </widget>
    </item>

@@ -26,14 +26,17 @@ public:
         Qt::Orientation orientation,
         int role = Qt::DisplayRole) const override;
     
+
     void breakPort(const QModelIndex&);
     void disconnectUser(const QModelIndex&);
+    int getPortStatus(const QModelIndex&) const;
 private:
+    QPair<QString, QString> getSwitchPort(const QModelIndex&) const;
     DBComms* db;
     QStringList ports;
     QStringList switches;
     std::map<QString, std::map<QString, int>> conns;
-    QMap<QString, QSet<QString>> broken;
+    QMap<QString, QMap<QString, int>> portStatuses;
 };
 
 #endif // SWITCHCONNSTABLEMODEL_H

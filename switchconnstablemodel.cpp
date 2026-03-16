@@ -11,7 +11,7 @@ SwitchConnsTableModel::SwitchConnsTableModel(
     ports = db->getSwitchModelPorts(switchModel);
     switches = db->getSwitchesOfModel(switchModel);
     conns = db->getSwitchConnectionsOfType(switchModel);
-    broken = db->getBrokenPorts(switchModel);
+    portStatuses = db->getPortStatusesForModel(switchModel);
 }
 
 int SwitchConnsTableModel::rowCount(const QModelIndex & ind) const
@@ -28,16 +28,18 @@ QVariant SwitchConnsTableModel::data(
     const QModelIndex & ind,
     int role) const
 {
-    const auto& port = ports[ind.column()];
-    const auto& sw = switches[ind.row()];
+    auto [sw, port] = getSwitchPort(ind);
     if (role == Qt::DisplayRole &&
         conns.contains(sw) &&
         conns.at(sw).contains(port))
         return conns.at(sw).at(port);
-    if (role == Qt::BackgroundRole &&
-        broken.contains(sw) &&
-        broken[sw].contains(port))
-        return QColorConstants::Red;
+    if (role == Qt::BackgroundRole) {
+        auto status = getPortStatus(ind);
+        if (status & DBComms::PortStatusFlags::Broken)
+            return QColorConstants::Red;
+        if (status & DBComms::PortStatusFlags::Uplink)
+            return QColorConstants::Green;
+    }
     return {};
 }
 
@@ -56,22 +58,36 @@ QVariant SwitchConnsTableModel::headerData(
 
 void SwitchConnsTableModel::breakPort(const QModelIndex & ind)
 {
-    auto port = headerData(ind.column(), Qt::Horizontal).toString();
-    auto swID = headerData(ind.row(), Qt::Vertical).toString();
-    if (broken.contains(swID) && broken[swID].contains(port)) {
+    auto [swID, port] = getSwitchPort(ind);
+    if (portStatuses.contains(swID)
+        && portStatuses[swID].contains(port)) {
         db->unbreakPort(swID, port);
-        broken[swID].remove(port);
     }
     else {
         db->breakPort(swID, port);
-        broken[swID].insert(port);
     }
+    portStatuses[swID][port] ^= DBComms::PortStatusFlags::Broken;
 }
 
 void SwitchConnsTableModel::disconnectUser(const QModelIndex &ind)
 {
-    auto port = headerData(ind.column(), Qt::Horizontal).toString();
-    auto swID = headerData(ind.row(), Qt::Vertical).toString();
+    auto [swID, port] = getSwitchPort(ind);
     conns.at(swID).erase(port);
     db->disconnectFromSwitchPort(swID, port);
+}
+
+int SwitchConnsTableModel::getPortStatus(const QModelIndex& ind) const
+{
+    auto [swID, port] = getSwitchPort(ind);
+    if (portStatuses.contains(swID) &&
+        portStatuses[swID].contains(port))
+        return portStatuses[swID][port];
+    return 0;
+}
+
+QPair<QString, QString> SwitchConnsTableModel::getSwitchPort(const QModelIndex & ind) const
+{
+    auto port = headerData(ind.column(), Qt::Horizontal).toString();
+    auto swID = headerData(ind.row(), Qt::Vertical).toString();
+    return {swID, port};
 }

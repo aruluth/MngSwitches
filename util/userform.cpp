@@ -48,6 +48,12 @@ DBComms::User UserForm::user() const
     return {surname(), name(), patronym(), iin()};
 }
 
+void UserForm::presetUserID(int uid)
+{
+    auto user = db->findUserByID(uid);
+    setFieldsForUser(user);
+}
+
 void UserForm::setFieldsForUser(std::optional<DBComms::User> &user) {
     ui->lName->setText(user->name);
     ui->lPatronym->setText(user->patronym);

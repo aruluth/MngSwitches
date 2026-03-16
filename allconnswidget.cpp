@@ -8,7 +8,6 @@
 #include <QMenu>
 // #include "mainwindow.h"
 #include "switchconnstablemodel.h"
-#include "util/addnewuserdialog.h"
 
 AllConnsWidget::AllConnsWidget(
     DBComms* db,
@@ -17,6 +16,7 @@ AllConnsWidget::AllConnsWidget(
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     vlayout = new QVBoxLayout(this);
+    dialog = new AddNewUserDialog(db, this);
     // vlayout->addWidget(new QPushButton("oh noes", this));
 
     foreach(const auto& sw, db->getSwitchTypes()) {
@@ -36,11 +36,11 @@ AllConnsWidget::AllConnsWidget(
             auto index = tableView->indexAt(pt);
             auto menu = new QMenu(this);
 
-            auto isBrokenAlready =
-                model->data(
-                    index, Qt::BackgroundRole).isValid();
+            auto portStatus = model->getPortStatus(index);
             auto aMarkBroken = new QAction(
-                isBrokenAlready ? tr("Mark fixed") : tr("Mark broken"),
+                portStatus & DBComms::Broken ?
+                    tr("Mark fixed") :
+                    tr("Mark broken"),
                 menu);
             connect(aMarkBroken,
                     &QAction::triggered,
@@ -65,10 +65,16 @@ AllConnsWidget::AllConnsWidget(
         connect(tableView, &QTableView::doubleClicked,
                 this, [=, this](QModelIndex p){
             // auto ind = tableView->indexAt(p);
-            auto userInCell = model->data(p);
+            // qDebug() << p;
+            auto userInCell = p.data();
             if (!userInCell.isValid())
                 return;
-            auto dialog = new AddNewUserDialog(db, this);
+            dialog->presetUserID(userInCell.toInt());
+            auto sw = model->headerData(p.row(), Qt::Vertical).toString();
+            auto port = model->headerData(p.column(), Qt::Horizontal).toString();
+            auto hw = db->getUserHwOnSwitchPort(sw, port);
+            dialog->presetUserHw(hw);
+            dialog->show();
         });
 
         // connect(tableView->verticalHeader(), &QHeaderView::doubleClicked, this, );
@@ -76,9 +82,9 @@ AllConnsWidget::AllConnsWidget(
 
         connect(tableView, &QTableView::clicked,
                 this, [=](const QModelIndex& ind){
-            auto data = model->data(ind);
+            auto data = ind.data();
             if (!data.isValid()) return;
-            qDebug() << data << " clicked;";
+            // qDebug() << data << " clicked;";
         });
     }
     setLayout(vlayout);

@@ -31,6 +31,7 @@ public:
 
     void presetMac(const QString& mac);
     void presetAddr(const DBComms::PhysAddress &);
+    void presetHw(const DBComms::UserHW &);
 private:
     StreetComboBox *lStreet;
     Ui::UserHardwareForm *ui;

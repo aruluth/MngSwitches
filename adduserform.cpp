@@ -112,6 +112,10 @@ void AddUserForm::setPortsCompleter(const QString& sw) {
         int t = ui->cPort->count();
         ui->cPort->addItem(i);
         model->item(t)->setEnabled(!v);
+        if (v & DBComms::Uplink)
+            model->item(t)->setForeground(Qt::green);
+        if (v & DBComms::Broken)
+            model->item(t)->setForeground(Qt::red);
     }
 }
 

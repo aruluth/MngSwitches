@@ -31,6 +31,16 @@ void AddNewUserDialog::presetAddr(const DBComms::PhysAddress &addr)
     hwForm->presetAddr(addr);
 }
 
+void AddNewUserDialog::presetUserID(int uid)
+{
+    userForm->presetUserID(uid);
+}
+
+void AddNewUserDialog::presetUserHw(const DBComms::UserHW &hw)
+{
+    hwForm->presetHw(hw);
+}
+
 void AddNewUserDialog::accept() {
     auto user = userForm->user();
     auto desc = QString("%1 apt %2")

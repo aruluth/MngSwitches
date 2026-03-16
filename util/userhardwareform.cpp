@@ -32,6 +32,13 @@ void UserHardwareForm::presetAddr(const DBComms::PhysAddress& addr)
     lStreet->setCurrentText(addr.street);
 }
 
+void UserHardwareForm::presetHw(const DBComms::UserHW & hw)
+{
+    presetAddr(hw.address);
+    presetMac(hw.mac);
+    ui->lApartNo->setText(QString::number(hw.apartNo));
+}
+
 UserHardwareForm::~UserHardwareForm()
 {
     delete ui;

@@ -55,6 +55,19 @@ public:
         }
     };
 
+    enum PortStatusFlags {
+        // Free = 1,
+        Used = 1,
+        Uplink = 2,
+        Broken = 4
+    };
+
+    /*
+     * free != used
+     * broken != free, used
+     * uplink != free
+    */
+
     explicit DBComms(
         QString file = "./db.sqlite",
         QObject *parent = nullptr);
@@ -65,7 +78,7 @@ public:
     std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr) const;
 
 
-    std::map<QString, bool> getPortsForSwitch(const QString& sw);
+    std::map<QString, int> getPortsForSwitch(const QString& sw);
     int addUser(const User&);
     bool addUserHw(const User&, const UserHW&);
     bool addUserHw(int uid, const UserHW&) const;
@@ -76,6 +89,8 @@ public:
 
     std::optional<User> findUserByIin(const QString& iin);
     std::optional<User> findUserByID(int);
+
+    UserHW getUserHwOnSwitchPort(const QString&, const QString&) const;
 
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     const QString addrToString(const PhysAddress&);
@@ -88,9 +103,10 @@ public:
 
     QStringList getSwitchModelPorts(const SwitchModel &) const;
     QStringList getSwitchesOfModel(const SwitchModel &) const;
+    QMap<QString, QMap<QString, int> > getPortStatusesForModel(const SwitchModel &model) const;
 
     QMap<QString, QPair<int, QString>> getMacAddrsInfo(const QList<QStringView> &) const;
-    QMap<QString, QSet<QString>> getBrokenPorts(const SwitchModel &);
+
     void breakPort(const QString& sw, const QString& port);
     void unbreakPort(const QString& sw, const QString& port);
     const std::vector<DBComms::SwitchInfo> &getSwitches() const;
@@ -98,6 +114,8 @@ public:
     QStringList getUplinkPorts(const SwitchInfo &model) const;
 
     void disconnectFromSwitchPort(const QString&, const QString&);
+    void addConnections(const DBComms::SwitchInfo&, QVariantList ports, QVariantList macs, QVariantList descs);
+    void dropConnectionsFromSwitch(const DBComms::SwitchInfo&);
 private:
     void updateSwitches();
     void updateSModels();

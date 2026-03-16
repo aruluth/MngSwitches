@@ -45,13 +45,13 @@ ImportWidget::~ImportWidget()
     delete ui;
 }
 
+
+
 void ImportWidget::on_bParse_clicked()
 {
     eraseTable();
 
-    auto t = ui->cSwitches->currentData().toString();
-    auto tt = switches.at(t);
-    const auto& sw = tt.get();
+    const auto& sw = getSelectedSwitch();
 
     // const auto& sw = switches.at(ui->cSwitches->currentData().toString()).get();
     Q_ASSERT(parsers.contains(sw.model));
@@ -71,7 +71,7 @@ void ImportWidget::on_bParse_clicked()
             allMacs.append(v);
     }
     auto macMap = db->getMacAddrsInfo(allMacs);  // {mac - <user, username>}
-    qDebug() << macMap;
+    // qDebug() << macMap;
     int row_count = 0;
     ui->tParsedInfo->setRowCount(allMacs.size());
     int curRow = 0;
@@ -110,8 +110,8 @@ void ImportWidget::on_bParse_clicked()
             ui->tParsedInfo->setItem(curRow, 1, new QTableWidgetItem(mac));
             auto *rbApply = new QRadioButton(ui->tParsedInfo);
             auto *rbIgnore = new QRadioButton(ui->tParsedInfo);
-            grp->addButton(rbApply);
-            grp->addButton(rbIgnore);
+            grp->addButton(rbApply, curRow * 2);
+            grp->addButton(rbIgnore, curRow * 2 + 1);
             ui->tParsedInfo->setCellWidget(curRow, 4, rbApply);
             ui->tParsedInfo->setCellWidget(curRow, 5, rbIgnore);
 
@@ -135,6 +135,12 @@ void ImportWidget::on_bParse_clicked()
             curRow++;
         }
     }
+
+    connect(ui->tParsedInfo, &QTableView::doubleClicked, this, [=, this](QModelIndex ind){
+        qDebug() << "cell " << ind.row() << "x" << ind.column() << ": " << ind.data();
+        ind = ind.siblingAtColumn(0);
+        qDebug() << "first cell in row: "<< ind.row() << "x" << ind.column() << ": " << ind.data();
+    });
 }
 
 QPushButton* ImportWidget::createNewUserBtn(
@@ -183,8 +189,38 @@ void ImportWidget::eraseTable() {
 
 void ImportWidget::on_bImport_clicked()
 {
-    // db->disconnectFromSwitch(getSelectedSwitch());
+    QVariantList ports, macs, descs;
+    QString lastPort; // qt table spans are difficult
+                      // can't get the beginning of a span
+                      // in a convenient way
+    auto* table = ui->tParsedInfo;
+    auto cell = [table=table](int row, int col) {
+        return table->item(row, col);
+    };
 
+    for (int row = 0; row < table->rowCount(); row++) {
+        if (auto* portCell = cell(row, 0);
+            portCell != nullptr)
+            lastPort = portCell->text();
+
+        auto* applyWidget = qobject_cast<QRadioButton*>(table->cellWidget(row, 4));
+        if (applyWidget->isChecked()) {
+            auto mac = cell(row, 1)->text();
+            auto desc = cell(row, 2)->text();
+            ports << lastPort;
+            macs << mac;
+            descs << desc;
+        }
+    }
+
+    db->dropConnectionsFromSwitch(getSelectedSwitch());
+    db->addConnections(
+        getSelectedSwitch(),
+        std::move(ports),
+        std::move(macs),
+        std::move(descs));
+
+    emit update();
 }
 
 const DBComms::SwitchInfo &ImportWidget::getSelectedSwitch() const
