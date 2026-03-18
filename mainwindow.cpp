@@ -2,6 +2,7 @@
 #include "./ui_mainwindow.h"
 #include "adduserform.h"
 #include "importwidget.h"
+#include "userswidget.h"
 #include <QLayout>
 #include <QStackedWidget>
 #include <QStackedLayout>
@@ -26,19 +27,25 @@ MainWindow::MainWindow(QWidget *parent)
     bAddUser = new QPushButton(tr("Add user && connect"), this);
     bSwitchConnections = new QPushButton(tr("Open Connections Table"), this);
     bImport = new QPushButton(tr("Import ARP table from switch"), this);
+    bUsers = new QPushButton(tr("All users"), this);
 
+    ui->verticalLayout->addWidget(bUsers);
     ui->verticalLayout->addWidget(bAddUser);
     ui->verticalLayout->addWidget(bSwitchConnections);
     ui->verticalLayout->addWidget(bImport);
 
+    wUsers = new UsersWidget(db, this);
     wAddUser = new AddUserForm(db, this);
     wAllConnections = new AllConnsWidget(db, this);
     wImport = new ImportWidget(db, this);
 
+    stackedWidget->addWidget(wUsers);
     stackedWidget->addWidget(wAllConnections);
     stackedWidget->addWidget(wAddUser);
     stackedWidget->addWidget(wImport);
 
+    connect(bUsers, &QPushButton::clicked, this,
+            [&]{stackedWidget->setCurrentWidget(wUsers);});
     connect(bAddUser, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wAddUser);});
     connect(bSwitchConnections, &QPushButton::clicked, this,

@@ -21,6 +21,7 @@ public:
     QString name() const;
     QString surname() const;
     QString patronym() const;
+    bool isValid() const;
 
     DBComms::User user() const;
     void presetUserID(int);

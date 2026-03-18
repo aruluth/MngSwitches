@@ -77,8 +77,9 @@ public:
     [[nodiscard]] QStringList getBuildingsForStreet(const QString& street) const;
     std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr) const;
 
+    std::map<QString, int> getPortsForSwitch(QString sw);
+    // std::map<QString, int> getPortsForSwitch(const SwitchInfo& sw);
 
-    std::map<QString, int> getPortsForSwitch(const QString& sw);
     int addUser(const User&);
     bool addUserHw(const User&, const UserHW&);
     bool addUserHw(int uid, const UserHW&) const;
@@ -116,10 +117,39 @@ public:
     void disconnectFromSwitchPort(const QString&, const QString&);
     void addConnections(const DBComms::SwitchInfo&, QVariantList ports, QVariantList macs, QVariantList descs);
     void dropConnectionsFromSwitch(const DBComms::SwitchInfo&);
+
+    std::tuple<
+        std::vector<User>,
+        std::vector<UserHW>,
+        std::reference_wrapper<SwitchInfo>,
+        QString>
+    getUsersTable();
+
+
 private:
+    class UsersTableData {
+    private:
+        std::vector<User> users;
+        std::vector<UserHW> userhws;
+        std::map<QString,
+                 std::reference_wrapper<SwitchInfo>>
+            switches;
+        std::vector<QString> ports;
+        DBComms* db;
+        QStringList filters;
+    public:
+        UsersTableData(DBComms* db);
+
+        template <typename T>
+        UsersTableData& addFilter(QString field, T value) {
+            filters;
+        }
+    };
+
     void updateSwitches();
     void updateSModels();
     QSqlDatabase db;
+    friend class UsersTableData;
 
     [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
 
@@ -133,9 +163,10 @@ private:
         query.prepare("select * from Users where " + field + " == ?;");
         query.bindValue(0, val);
         query.exec();
-        if (!query.size())
-            return std::nullopt;
         query.next();
+        if (!query.isValid())
+            return std::nullopt;
+        ;
         return User {
             query.value("Surname").toString(),
             query.value("Name").toString(),

@@ -25,7 +25,10 @@ UserForm::~UserForm()
 
 QString UserForm::iin() const
 {
-    return ui->lIIN->text();
+    return
+        ui->lIIN->hasAcceptableInput() ?
+        ui->lIIN->text().rightJustified(12, '0') :
+        "";
 }
 
 QString UserForm::name() const
@@ -41,6 +44,13 @@ QString UserForm::surname() const
 QString UserForm::patronym() const
 {
     return ui->lPatronym->text();
+}
+
+bool UserForm::isValid() const
+{
+    return ui->lName->hasAcceptableInput()
+        && ui->lSurname->hasAcceptableInput()
+        && ui->lIIN->hasAcceptableInput();
 }
 
 DBComms::User UserForm::user() const
@@ -65,13 +75,16 @@ void UserForm::iinSet() {
     auto user = db->findUserByIin(iin());
     if (!user)
         return;
-    if (name().isEmpty() && surname().isEmpty() && patronym().isEmpty()) {
+    if (name().isEmpty()
+        && surname().isEmpty()
+        && patronym().isEmpty()) {
         setFieldsForUser(user);
         return;
     }
 
-    if (name() == user->name && surname() == user->surname &&
-        patronym() == user->patronym)
+    if (name() == user->name
+        && surname() == user->surname
+        && patronym() == user->patronym)
         return;
 
     int msg =

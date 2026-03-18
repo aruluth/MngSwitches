@@ -10,7 +10,6 @@
 #include <QRadioButton>
 #include <QPushButton>
 #include <QMessageBox>
-#include <functional>
 
 ImportWidget::ImportWidget(DBComms* db, QWidget *parent)
     : QWidget(parent)
@@ -27,17 +26,8 @@ ImportWidget::ImportWidget(DBComms* db, QWidget *parent)
     parsers.insert({"Eltex MES1124", std::move(eltex)});
     parsers.insert({"SNR-S2985G-24T-POE-E", std::move(snr)});
 
-
-    const auto& switchesFromDb = db->getSwitches();
-    for (const auto& sw : switchesFromDb) {
-        switches.emplace(sw.title, std::ref(sw));
-
-        auto fstr = QString("%1 (%2)").arg(sw.title, sw.model);
-        ui->cSwitches->addItem(fstr, QVariant(sw.title));
-    }
-    ui->cSwitches
-      ->completer()
-      ->setCompletionMode(QCompleter::InlineCompletion);
+    switchesBox = new SwitchComboBox(db, true, this);
+    ui->gridLayout->addWidget(switchesBox, 0, 1);
 }
 
 ImportWidget::~ImportWidget()
@@ -51,7 +41,7 @@ void ImportWidget::on_bParse_clicked()
 {
     eraseTable();
 
-    const auto& sw = getSelectedSwitch();
+    const auto& sw = switchesBox->currentSwitch();
 
     // const auto& sw = switches.at(ui->cSwitches->currentData().toString()).get();
     Q_ASSERT(parsers.contains(sw.model));
@@ -135,12 +125,6 @@ void ImportWidget::on_bParse_clicked()
             curRow++;
         }
     }
-
-    connect(ui->tParsedInfo, &QTableView::doubleClicked, this, [=, this](QModelIndex ind){
-        qDebug() << "cell " << ind.row() << "x" << ind.column() << ": " << ind.data();
-        ind = ind.siblingAtColumn(0);
-        qDebug() << "first cell in row: "<< ind.row() << "x" << ind.column() << ": " << ind.data();
-    });
 }
 
 QPushButton* ImportWidget::createNewUserBtn(
@@ -213,19 +197,14 @@ void ImportWidget::on_bImport_clicked()
         }
     }
 
-    db->dropConnectionsFromSwitch(getSelectedSwitch());
+    const auto& sw = switchesBox->currentSwitch();
+    db->dropConnectionsFromSwitch(sw);
     db->addConnections(
-        getSelectedSwitch(),
+        sw,
         std::move(ports),
         std::move(macs),
         std::move(descs));
 
     emit update();
-}
-
-const DBComms::SwitchInfo &ImportWidget::getSelectedSwitch() const
-{
-    auto t = ui->cSwitches->currentData().toString();
-    return switches.at(t).get();
 }
 

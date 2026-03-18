@@ -39,6 +39,9 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         util/userhardwareform.h util/userhardwareform.cpp util/userhardwareform.ui
         util/streetcombobox.h util/streetcombobox.cpp
         util/selectswitchform.h util/selectswitchform.cpp util/selectswitchform.ui
+        userswidget.h userswidget.cpp userswidget.ui
+        util/userstablemodel.h util/userstablemodel.cpp
+        util/switchcombobox.h util/switchcombobox.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

@@ -5,6 +5,7 @@
 #include "dbcomms.h"
 #include "allconnswidget.h"
 #include "importwidget.h"
+#include "userswidget.h"
 
 #include <QHBoxLayout>
 #include <QMainWindow>
@@ -42,5 +43,7 @@ private:
     AllConnsWidget *wAllConnections;
     QPushButton *bImport;
     ImportWidget *wImport;
+    QPushButton *bUsers;
+    UsersWidget *wUsers;
 };
 #endif // MAINWINDOW_H

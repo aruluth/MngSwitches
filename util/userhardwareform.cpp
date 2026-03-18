@@ -61,12 +61,23 @@ int UserHardwareForm::room() const
 
 QString UserHardwareForm::mac() const
 {
-    return ui->lUserMAC->text();
+    return
+        ui->lUserMAC->hasAcceptableInput() ?
+        ui->lUserMAC->text() :
+        "";
 }
 
 DBComms::PhysAddress UserHardwareForm::address() const
 {
     return {street(), house()};
+}
+
+bool UserHardwareForm::isValid() const
+{
+    return ui->lUserMAC->hasAcceptableInput()
+        && !ui->lHouseNo->currentText().isEmpty()
+        && !ui->lApartNo->text().isEmpty()
+        && !lStreet->currentText().isEmpty();
 }
 
 void UserHardwareForm::setBuildingsCompleter(const QString& street) {

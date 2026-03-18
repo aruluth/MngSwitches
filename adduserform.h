@@ -2,6 +2,7 @@
 #define ADDUSERFORM_H
 
 #include "dbcomms.h"
+#include "util/switchcombobox.h"
 #include "util/userform.h"
 #include "util/userhardwareform.h"
 
@@ -12,13 +13,6 @@
 namespace Ui {
 class AddUserForm;
 }
-
-class CustomCBox : public QComboBox {
-public:
-    CustomCBox(QWidget*, QStringList);
-
-    void keyPressEvent(QKeyEvent*);
-};
 
 class AddUserForm : public QWidget
 {
@@ -34,14 +28,12 @@ private:
     Ui::AddUserForm *ui;
     DBComms* db;
     
-    CustomCBox *lStreet;
     UserForm *fUser;
     UserHardwareForm *fHardware;
+    SwitchComboBox* switchBox;
 private slots:
-    void setSwitchesCompleter();
-    void setSwitchesCompleter(const DBComms::PhysAddress&);
-    void setBuildingsCompleter(const QString&);
-    void setPortsCompleter(const QString&);
+    // void setSwitchesCompleter(const DBComms::PhysAddress&);
+    void setPortsCompleter(const DBComms::SwitchInfo&);
     void saveUserInfo();
 };
 

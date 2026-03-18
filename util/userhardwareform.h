@@ -28,6 +28,7 @@ public:
     int room() const;
     QString mac() const;
     DBComms::PhysAddress address() const;
+    bool isValid() const;
 
     void presetMac(const QString& mac);
     void presetAddr(const DBComms::PhysAddress &);

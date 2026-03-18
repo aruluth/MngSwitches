@@ -184,7 +184,7 @@ std::vector<DBComms::SwitchInfo> DBComms::getSwitchesAt(const PhysAddress& addr)
     return {res2.begin(), res2.end()};
 }
 
-std::map<QString, int> DBComms::getPortsForSwitch(const QString& sw) {
+std::map<QString, int> DBComms::getPortsForSwitch(QString sw) {
     std::map<QString, int> res;
     QSqlQuery query;
     query.prepare(
@@ -210,6 +210,11 @@ std::map<QString, int> DBComms::getPortsForSwitch(const QString& sw) {
     }
     return res;
 }
+
+// std::map<QString, int> getPortsForSwitch(const DBComms::SwitchInfo& sw) {
+//     auto t = sw.title;
+//     return getPortsForSwitch(sw);
+// }
 
 int DBComms::addUser(const User& user) {
     QSqlQuery insertQuery(db);
@@ -450,3 +455,7 @@ void DBComms::unbreakPort(const QString& sw, const QString& port)
     query.bindValue(1, port);
     query.exec();
 }
+
+DBComms::UsersTableData::UsersTableData(DBComms *db)
+    : db(db){}
+    // , query(db->db) {}
