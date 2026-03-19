@@ -49,7 +49,9 @@ QString UserForm::patronym() const
 bool UserForm::isValid() const
 {
     return ui->lName->hasAcceptableInput()
+        && !ui->lName->text().isEmpty()
         && ui->lSurname->hasAcceptableInput()
+        && !ui->lSurname->text().isEmpty()
         && ui->lIIN->hasAcceptableInput();
 }
 

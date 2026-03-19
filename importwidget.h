@@ -36,7 +36,7 @@ private:
     QPushButton *createNewUserBtn(
         int row,
         const QString &userMac,
-        const DBComms::SwitchInfo &sw,
+        DBComms::SwitchPtr sw,
         QRadioButton* btn);
     AddNewUserDialog *newUserDialog;
     auto subdialogAccept();

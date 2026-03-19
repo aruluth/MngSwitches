@@ -55,6 +55,8 @@ public:
         }
     };
 
+    using SwitchPtr = std::shared_ptr<SwitchInfo>;
+
     enum PortStatusFlags {
         // Free = 1,
         Used = 1,
@@ -75,10 +77,11 @@ public:
 
     [[nodiscard]] QStringList getStreetList() const;
     [[nodiscard]] QStringList getBuildingsForStreet(const QString& street) const;
-    std::vector<SwitchInfo> getSwitchesAt(const PhysAddress& addr) const;
+    // std::vector<SwitchPtr> getSwitchesAt(const PhysAddress& addr) const;
 
-    std::map<QString, int> getPortsForSwitch(QString sw);
-    // std::map<QString, int> getPortsForSwitch(const SwitchInfo& sw);
+
+    // std::map<QString, int> getPortsForSwitch(QString sw);
+    std::vector<std::pair<QString, int>> getPortsForSwitch(SwitchPtr sw);
 
     int addUser(const User&);
     bool addUserHw(const User&, const UserHW&);
@@ -86,7 +89,7 @@ public:
     bool addSwitchModel(const SwitchModel&);
     bool installSwitch(const SwitchModel&,
                        const PhysAddress&,
-                       const SwitchInfo&);
+                       SwitchPtr);
 
     std::optional<User> findUserByIin(const QString& iin);
     std::optional<User> findUserByID(int);
@@ -94,7 +97,7 @@ public:
     UserHW getUserHwOnSwitchPort(const QString&, const QString&) const;
 
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
-    const QString addrToString(const PhysAddress&);
+    // const QString addrToString(const PhysAddress&);
 
     const std::vector<SwitchModel> &getSwitchTypes() const ;
 
@@ -104,19 +107,19 @@ public:
 
     QStringList getSwitchModelPorts(const SwitchModel &) const;
     QStringList getSwitchesOfModel(const SwitchModel &) const;
-    QMap<QString, QMap<QString, int> > getPortStatusesForModel(const SwitchModel &model) const;
+    QMap<QString, QMap<QString, int>> getPortStatusesForModel(const SwitchModel &model) const;
 
     QMap<QString, QPair<int, QString>> getMacAddrsInfo(const QList<QStringView> &) const;
 
     void breakPort(const QString& sw, const QString& port);
     void unbreakPort(const QString& sw, const QString& port);
-    const std::vector<DBComms::SwitchInfo> &getSwitches() const;
+    const std::vector<SwitchPtr>& getSwitches() const;
     QStringList getUplinkPorts(const SwitchModel &model) const;
-    QStringList getUplinkPorts(const SwitchInfo &model) const;
+    QStringList getUplinkPorts(SwitchPtr model) const;
 
     void disconnectFromSwitchPort(const QString&, const QString&);
-    void addConnections(const DBComms::SwitchInfo&, QVariantList ports, QVariantList macs, QVariantList descs);
-    void dropConnectionsFromSwitch(const DBComms::SwitchInfo&);
+    void addConnections(SwitchPtr, QVariantList ports, QVariantList macs, QVariantList descs);
+    void dropConnectionsFromSwitch(SwitchPtr);
 
     std::tuple<
         std::vector<User>,
@@ -132,7 +135,7 @@ private:
         std::vector<User> users;
         std::vector<UserHW> userhws;
         std::map<QString,
-                 std::reference_wrapper<SwitchInfo>>
+                 SwitchPtr>
             switches;
         std::vector<QString> ports;
         DBComms* db;
@@ -140,20 +143,20 @@ private:
     public:
         UsersTableData(DBComms* db);
 
-        template <typename T>
-        UsersTableData& addFilter(QString field, T value) {
-            filters;
-        }
+        UsersTableData& filterUser(const User&);
+        UsersTableData& filterAddr(const PhysAddress&);
+        UsersTableData& filterHw(const UserHW&);
+        UsersTableData& filterSwitch(SwitchPtr);
     };
 
     void updateSwitches();
     void updateSModels();
     QSqlDatabase db;
-    friend class UsersTableData;
+    friend class UsersWidget;
 
     [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
 
-    std::vector<SwitchInfo> switches;
+    std::vector<SwitchPtr> switches;
     std::vector<SwitchModel> models;
     int addAddress(const PhysAddress&) const;
 

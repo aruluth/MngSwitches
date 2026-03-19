@@ -7,7 +7,7 @@ SwitchComboBox::SwitchComboBox(DBComms* db,
     , db(db)
 {
     setModel(new SwitchListModel(db, usedSelectable, this));
-
+    setCurrentIndex(0);
     // let's hope that default val won't trigger curIndexChanged
     connect(this, &QComboBox::currentIndexChanged,
             this, [this](int index){
@@ -15,7 +15,7 @@ SwitchComboBox::SwitchComboBox(DBComms* db,
     });
 }
 
-const DBComms::SwitchInfo& SwitchComboBox::currentSwitch()
+DBComms::SwitchPtr SwitchComboBox::currentSwitch() const
 {
     auto* m = qobject_cast<SwitchListModel*>(model());
     return m->getSwitch(currentIndex());
@@ -47,14 +47,31 @@ int SwitchListModel::rowCount(const QModelIndex &parent) const
 
 QVariant SwitchListModel::data(const QModelIndex &ind, int role) const
 {
+    int row = ind.row();
+    auto cur = getSwitch(ind.row());
     if (role == Qt::DisplayRole) {
-        int row = ind.row();
-        if (row == 0) return tr("-- select a switch --");
-        const auto& cur = selectedSwitches[row-1].get();
-        return QString("%1 (%2)").arg(cur.title, cur.model);
+        if (!cur) return tr("-- select a switch --");
+        return QString("%1 (%2)").arg(cur->title, cur->model);
+    }
+    if (role == Qt::ToolTipRole) {
+        if (cur)
+            return tr("%1 (%2)\n"
+                      "%3\n"
+                      "Install location: %4 %5\n"
+                      "MAC: %6\n"
+                      "IP: %7\n"
+                      "Ports: %8/%9 used.").arg(
+                cur->title,
+                cur->model,
+                cur->description,
+                cur->address.street,
+                cur->address.buildingID,
+                cur->mac,
+                cur->ip).arg(
+                cur->used).arg(
+                cur->capacity);
     }
     return QVariant();
-    flags(ind);
 }
 
 Qt::ItemFlags SwitchListModel::flags(const QModelIndex &ind) const
@@ -62,8 +79,8 @@ Qt::ItemFlags SwitchListModel::flags(const QModelIndex &ind) const
     if (ind.row() == 0)
         return Qt::ItemFlags();
     if (!usedSelectable)
-        if (const auto& sw = selectedSwitches[ind.row()-1].get();
-                sw.capacity <= sw.used)
+        if (const auto& sw = selectedSwitches[ind.row()-1];
+                sw->capacity <= sw->used)
             return Qt::ItemFlags();
     return QAbstractListModel::flags(ind);
 }
@@ -75,20 +92,20 @@ void SwitchListModel::filterByAddr(const DBComms::PhysAddress &addr)
     const auto& switches = db->getSwitches();
     auto res = switches
                | views::filter([&](const auto& a){
-                     return a.address.street == addr.street;});
+                     return a->address.street == addr.street;});
     if (res.empty()) fillSelectionFromRange(switches);
     else {
         auto res2 = res
                     | views::filter([&](const auto& a){
-                          return a.address.buildingID == addr.buildingID;});
+                          return a->address.buildingID == addr.buildingID;});
         if (res2.empty()) fillSelectionFromRange(res);
         else fillSelectionFromRange(res2);
     }
     endResetModel();
 }
 
-const DBComms::SwitchInfo &SwitchListModel::getSwitch(int ind)
+DBComms::SwitchPtr SwitchListModel::getSwitch(int ind) const
 {
-    if (ind == 0) return std::move(DBComms::SwitchInfo());
+    if (ind == 0) return nullptr;
     return selectedSwitches[ind-1];
 }

@@ -33,7 +33,7 @@ private:
     SwitchComboBox* switchBox;
 private slots:
     // void setSwitchesCompleter(const DBComms::PhysAddress&);
-    void setPortsCompleter(const DBComms::SwitchInfo&);
+    void setPortsCompleter(DBComms::SwitchPtr);
     void saveUserInfo();
 };
 

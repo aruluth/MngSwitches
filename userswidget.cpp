@@ -10,15 +10,12 @@ UsersWidget::UsersWidget(DBComms* db, QWidget *parent)
 
     userform = new UserForm(db, this);
     uhform = new UserHardwareForm(db, this);
-    // auto* vl = new QVBoxLayout(this);
-    switchSelect = new QComboBox(this);
+    switchSelect = new SwitchComboBox(db, true, this);
 
     ui->vl->insertWidget(0, switchSelect);
-    // ui->vl->insertWidget(1, new QSpacerItem())
 
     ui->horizontalLayout->insertWidget(0, userform);
     ui->horizontalLayout->insertWidget(1, uhform);
-    // ui->horizontalLayout->addLayout(vl);
 
     ui->bRemUH->setForegroundRole(QPalette::Highlight);
     ui->bRemUser->setForegroundRole(QPalette::Highlight);
@@ -50,7 +47,8 @@ void UsersWidget::updateFilters() {
         uhform->address(),
         uhform->room()
     };
-    QString sw = switchSelect->currentData().toString();
+    auto sw = switchSelect->currentSwitch();
+    model->updateFilters(user, hw, sw);
 }
 
 void UsersWidget::deleteUser()

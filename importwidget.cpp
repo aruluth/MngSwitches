@@ -41,11 +41,19 @@ void ImportWidget::on_bParse_clicked()
 {
     eraseTable();
 
-    const auto& sw = switchesBox->currentSwitch();
+    auto sw = switchesBox->currentSwitch();
+    if (!sw) {
+        QMessageBox(tr("Switch not selected"),
+                    tr("Select the switch, bitte schoen"),
+                    QMessageBox::Warning,
+                    QMessageBox::Button::Ok,
+                    0, 0, this).exec();
+        return;
+    }
 
     // const auto& sw = switches.at(ui->cSwitches->currentData().toString()).get();
-    Q_ASSERT(parsers.contains(sw.model));
-    const auto& parser = parsers.at(sw.model);
+    Q_ASSERT(parsers.contains(sw->model));
+    const auto& parser = parsers.at(sw->model);
     const auto& text = ui->fArpTable->toPlainText();
     if (text.isEmpty()) return;
     auto data = parser->parseARP(text); // {port - {macs}}
@@ -71,14 +79,14 @@ void ImportWidget::on_bParse_clicked()
         if (it.key() == parser->self) {
             ui->tParsedInfo->removeRow(
                 ui->tParsedInfo->rowCount()-1);
-            if (it.value().contains(sw.mac))
+            if (it.value().contains(sw->mac))
                 continue;
 
             QString fmt = tr("Mismatched MAC addresses:\n"
                              "MAC of self in this table: %1\n"
                              "MAC of the selected switch: %2")
                             .arg(it.value().at(0))
-                            .arg(sw.mac);
+                            .arg(sw->mac);
             QMessageBox msg(
                 QMessageBox::Icon::Warning,
                 tr("Different MACs"),
@@ -130,13 +138,13 @@ void ImportWidget::on_bParse_clicked()
 QPushButton* ImportWidget::createNewUserBtn(
     int row,
     const QString& userMac,
-    const DBComms::SwitchInfo& sw,
+    DBComms::SwitchPtr sw,
     QRadioButton* btnToCheck) {
 
     auto btn = new QPushButton(tr("Add new..."), ui->tParsedInfo);
     connect(btn, &QPushButton::clicked, this, [=, this]{
         newUserDialog->presetMac(userMac);
-        newUserDialog->presetAddr(sw.address);
+        newUserDialog->presetAddr(sw->address);
 
         connect(newUserDialog,
                 &AddNewUserDialog::passUserData,

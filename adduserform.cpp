@@ -57,11 +57,11 @@ AddUserForm::~AddUserForm()
     delete ui;
 }
 
-void AddUserForm::setPortsCompleter(const DBComms::SwitchInfo& sw) {
+void AddUserForm::setPortsCompleter(DBComms::SwitchPtr sw) {
     ui->cPort->clear();
     auto* model = qobject_cast<QStandardItemModel*>
         (ui->cPort->model());
-    for (auto& [i, v] : db->getPortsForSwitch(sw.title)) {
+    for (auto& [i, v] : db->getPortsForSwitch(sw)) {
         int t = ui->cPort->count();
         ui->cPort->addItem(i);
         model->item(t)->setEnabled(!v);
@@ -74,12 +74,12 @@ void AddUserForm::setPortsCompleter(const DBComms::SwitchInfo& sw) {
 
 void AddUserForm::saveUserInfo() {
 
-    const auto& sw = switchBox->currentSwitch();
+    auto sw = switchBox->currentSwitch();
     const auto& port = ui->cPort->currentText();
 
-    if (fUser->isValid()
-        && fHardware->isValid()
-        && !sw.title.isEmpty()
+    if (!fUser->isValid()
+        && !fHardware->isValid()
+        && sw
         && !port.isEmpty()) {
         ui->pushButton->setText("mistaek");
         return;
@@ -95,6 +95,6 @@ void AddUserForm::saveUserInfo() {
 
     int uid = db->addUser(user);
     bool res = db->addUserHw(uid, uRouter);
-    res &= db->connectUserToComm(uRouter.mac, sw.title, port);
+    res &= db->connectUserToComm(uRouter.mac, sw->title, port);
     ui->pushButton->setText(res ? "saved" : "error");
 }

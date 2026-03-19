@@ -2,6 +2,7 @@
 #define USERSWIDGET_H
 
 #include "dbcomms.h"
+#include "util/switchcombobox.h"
 #include "util/userform.h"
 #include "util/userhardwareform.h"
 #include "util/userstablemodel.h"
@@ -13,7 +14,7 @@
 /*
  * TODO:
  * - get the switch selector to work
- *   (maybe move it to a new class)
+ *   (maybe move it to a new class)  +
  * - dbcomms::UsersTableData:
  *   - come up with a way to use filters
  *   - define needed functions for the filter
@@ -48,12 +49,11 @@ private:
     Ui::UsersWidget *ui;
     UserForm* userform;
     UserHardwareForm* uhform;
-    QComboBox *switchSelect;
+    SwitchComboBox *switchSelect;
     UsersTableModel *model;
 
 private slots:
-    void updateFilters();
-    // void search();
+    void updateFilters();    
     void deleteUser();
     void deleteUserHw();
     void clear();

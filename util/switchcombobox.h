@@ -12,13 +12,13 @@ public:
                    bool usedSelectable,
                    QWidget* parent = nullptr);
 
-    const DBComms::SwitchInfo& currentSwitch();
+    DBComms::SwitchPtr currentSwitch() const;
 private:
     DBComms* db;
 public slots:
     void setAddrToLookUp(const DBComms::PhysAddress&);
 signals:
-    void switchSelected(const DBComms::SwitchInfo&);
+    void switchSelected(DBComms::SwitchPtr);
 };
 
 class SwitchListModel : public QAbstractListModel {
@@ -35,11 +35,11 @@ public:
     Qt::ItemFlags flags(const QModelIndex& ind) const override;
 
     void filterByAddr(const DBComms::PhysAddress& addr);
-    const DBComms::SwitchInfo& getSwitch(int);
+    DBComms::SwitchPtr getSwitch(int) const;
 private:
     DBComms* db;
     std::vector<
-        std::reference_wrapper<const DBComms::SwitchInfo>>
+        DBComms::SwitchPtr>
         selectedSwitches;
     bool usedSelectable;
 
@@ -47,8 +47,8 @@ private:
     void fillSelectionFromRange(T range) {
         selectedSwitches.clear();
         // selectedSwitches.reserve(range.size());
-        for (const auto& s : range)
-            selectedSwitches.emplace_back(s);
+        for (auto s : range)
+            selectedSwitches.push_back(s);
     }
 };
 

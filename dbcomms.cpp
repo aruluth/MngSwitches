@@ -65,10 +65,10 @@ QStringList DBComms::getUplinkPorts(const SwitchModel& model) const {
                      {model.id});
 }
 
-QStringList DBComms::getUplinkPorts(const SwitchInfo& sw) const {
+QStringList DBComms::getUplinkPorts(SwitchPtr sw) const {
     return queryList("select PortDesc from SwitchPorts "
                      "where ID == ? and IsUplink == 1;",
-                     {sw.modelID});
+                     {sw->modelID});
 }
 
 void DBComms::disconnectFromSwitchPort(const QString& sw, const QString &port)
@@ -77,7 +77,7 @@ void DBComms::disconnectFromSwitchPort(const QString& sw, const QString &port)
     query.prepare("delete from Connections where ");
 }
 
-void DBComms::addConnections(const SwitchInfo& sw, QVariantList ports, QVariantList macs, QVariantList descs)
+void DBComms::addConnections(SwitchPtr sw, QVariantList ports, QVariantList macs, QVariantList descs)
 {
     QSqlQuery query(db);
     query.prepare("with PortRows as "
@@ -90,7 +90,7 @@ void DBComms::addConnections(const SwitchInfo& sw, QVariantList ports, QVariantL
                   "?);");
     QVariantList swmacs;
     for (int i = 0; i < ports.size(); i++)
-        swmacs << sw.mac;
+        swmacs << sw->mac;
     query.addBindValue(swmacs);
     query.addBindValue(swmacs);
     query.addBindValue(macs);
@@ -102,12 +102,12 @@ void DBComms::addConnections(const SwitchInfo& sw, QVariantList ports, QVariantL
     qDebug() << query.lastError();
 }
 
-void DBComms::dropConnectionsFromSwitch(const SwitchInfo & sw)
+void DBComms::dropConnectionsFromSwitch(SwitchPtr sw)
 {
     QSqlQuery query(db);
     query.prepare("delete from Connections "
                   "where SwitchMAC == ?;");
-    query.bindValue(0, sw.mac);
+    query.bindValue(0, sw->mac);
     query.exec();
 }
 
@@ -126,26 +126,28 @@ void DBComms::updateSwitches() {
     // queryModels.exec();
     // while (queryModels.next()) ;
 
-    std::vector<SwitchInfo> result;
+    std::vector<SwitchPtr> result;
     QSqlQuery querySwitches(db);
     querySwitches.prepare("select * from InstalledSwitchesFullInfo;");
     querySwitches.exec();
     if (auto s = querySwitches.size(); s != -1)
         result.reserve(querySwitches.size());
     while (querySwitches.next()) {
-        result.emplace_back(
-            querySwitches.value("Type").toString(),
-            querySwitches.value("ModelID").toInt(),
-            querySwitches.value("Capacity").toInt(),
-            querySwitches.value("Used").toInt(),
-            querySwitches.value("Title").toString(),
-            querySwitches.value("SerialNo").toString(),
-            querySwitches.value("IPaddr").toString(),
-            querySwitches.value("MACaddr").toString(),
-            querySwitches.value("Description").toString(),
-            DBComms::PhysAddress(
-                querySwitches.value("Street").toString(),
-                querySwitches.value("HouseNo").toString()
+        result.push_back(
+            std::make_shared<SwitchInfo>(
+                querySwitches.value("Type").toString(),
+                querySwitches.value("ModelID").toInt(),
+                querySwitches.value("Capacity").toInt(),
+                querySwitches.value("Used").toInt(),
+                querySwitches.value("Title").toString(),
+                querySwitches.value("SerialNo").toString(),
+                querySwitches.value("IPaddr").toString(),
+                querySwitches.value("MACaddr").toString(),
+                querySwitches.value("Description").toString(),
+                DBComms::PhysAddress(
+                    querySwitches.value("Street").toString(),
+                    querySwitches.value("HouseNo").toString()
+                )
             )
         );
     }
@@ -171,21 +173,13 @@ void DBComms::updateSModels()
     models = std::move(res);
 }
 
-const std::vector<DBComms::SwitchInfo>& DBComms::getSwitches() const {
+const std::vector<DBComms::SwitchPtr>& DBComms::getSwitches() const {
     return switches;
 }
 
-std::vector<DBComms::SwitchInfo> DBComms::getSwitchesAt(const PhysAddress& addr) const {
-    namespace views = std::ranges::views;
-    auto res = switches | views::filter([&](const auto& a){return a.address.street == addr.street;});
-    if (res.empty()) return switches;
-    auto res2 = res | views::filter([&](const auto& a){return a.address.buildingID == addr.buildingID;});
-    if (res2.empty()) return {res.begin(), res.end()};
-    return {res2.begin(), res2.end()};
-}
-
-std::map<QString, int> DBComms::getPortsForSwitch(QString sw) {
-    std::map<QString, int> res;
+std::vector<std::pair<QString, int>> DBComms::getPortsForSwitch(DBComms::SwitchPtr sw) {
+    std::vector<std::pair<QString, int>> res;
+    res.reserve(sw->capacity);
     QSqlQuery query;
     query.prepare(
         "select PortDesc, "
@@ -193,8 +187,9 @@ std::map<QString, int> DBComms::getPortsForSwitch(QString sw) {
         "IsBroken, "
         "IsUplink "
         "from AllSwitchesPorts "
-        "where Title == ?; ");
-    query.bindValue(0, sw);
+        "where Title == ? "
+        "order by row; ");
+    query.bindValue(0, sw->title);
     query.exec();
 
     while (query.next()) {
@@ -204,17 +199,12 @@ std::map<QString, int> DBComms::getPortsForSwitch(QString sw) {
         auto isUplink = query.value("IsUplink").toBool();
         int flags = 0;
         flags |= (isUsed * PortStatusFlags::Used)
-              |  (isBroken * PortStatusFlags::Broken)
-              |  (isUplink * PortStatusFlags::Uplink);
-        res[port] = flags;
+                 |  (isBroken * PortStatusFlags::Broken)
+                 |  (isUplink * PortStatusFlags::Uplink);
+        res.emplace_back(port, flags);
     }
     return res;
 }
-
-// std::map<QString, int> getPortsForSwitch(const DBComms::SwitchInfo& sw) {
-//     auto t = sw.title;
-//     return getPortsForSwitch(sw);
-// }
 
 int DBComms::addUser(const User& user) {
     QSqlQuery insertQuery(db);
@@ -369,15 +359,16 @@ std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(
 QStringList DBComms::getSwitchModelPorts(const SwitchModel &model) const {
     return queryList(
         "select PortDesc from SwitchPorts "
-        "where ID == ?;",
+        "where ID == ? "
+        "order by row;",
         {model.id});
 }
 
 QStringList DBComms::getSwitchesOfModel(const SwitchModel & model) const {
     QStringList res;
     for (const auto& sw : switches)
-        if (sw.model == model.type)
-            res << sw.title;
+        if (sw->model == model.type)
+            res << sw->title;
     return res;
 }
 

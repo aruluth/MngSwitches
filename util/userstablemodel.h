@@ -19,9 +19,12 @@ public:
         Qt::Orientation orientation,
         int role = Qt::DisplayRole) const override;
 
+    void updateFilters(const DBComms::User&,
+                       const DBComms::UserHW&,
+                       DBComms::SwitchPtr);
 private:
     DBComms* db;
-
+    // DBComms::UsersTableData dbData;
 };
 
 #endif // USERSTABLEMODEL_H
