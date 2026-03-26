@@ -12,6 +12,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets LinguistTools Sql)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools Sql)
 
+qt_standard_project_setup(I18N_TRANSLATED_LANGUAGES ru)
+
+
 set(TS_FILES MngSwitches_ru_RU.ts)
 
 set(PROJECT_SOURCES
@@ -50,6 +53,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
 # For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
 
     qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
+    # qt_add_translations(MngSwitches TS_FILES ${TS_FILES})
 else()
     if(ANDROID)
         add_library(MngSwitches SHARED

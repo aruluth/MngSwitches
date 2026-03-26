@@ -1,6 +1,5 @@
 #include "addnewuserdialog.h"
 #include "ui_addnewuserdialog.h"
-#include "../adduserform.h"
 
 AddNewUserDialog::AddNewUserDialog(
     DBComms* db,

@@ -10,6 +10,13 @@ UserForm::UserForm(DBComms* db, QWidget *parent)
 {
     ui->setupUi(this);
     connect(ui->lIIN, &QLineEdit::editingFinished, this, &UserForm::iinSet);
+
+    for (auto* i : {ui->lIIN,
+                    ui->lName,
+                    ui->lSurname,
+                    ui->lPatronym})
+        connect(i, &QLineEdit::textEdited,
+                this, [this]{emit textChanged();});
 }
 
 UserForm::UserForm(DBComms *db, int uid, QWidget *parent)
@@ -64,6 +71,14 @@ void UserForm::presetUserID(int uid)
 {
     auto user = db->findUserByID(uid);
     setFieldsForUser(user);
+}
+
+void UserForm::clear()
+{
+    ui->lIIN->clear();
+    ui->lName->clear();
+    ui->lPatronym->clear();
+    ui->lSurname->clear();
 }
 
 void UserForm::setFieldsForUser(std::optional<DBComms::User> &user) {

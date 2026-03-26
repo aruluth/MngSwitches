@@ -5,7 +5,6 @@
 #include <QSqlDriver>
 #include <QSqlField>
 #include <vector>
-#include <ranges>
 #include <optional>
 
 DBComms::DBComms(
@@ -71,10 +70,43 @@ QStringList DBComms::getUplinkPorts(SwitchPtr sw) const {
                      {sw->modelID});
 }
 
+void DBComms::disconnectFromSwitchPort(SwitchPtr sw, const QString &port)
+{
+    disconnectFromSwitchPort(sw->title, port);
+    // QSqlQuery query(db);
+    // query.prepare("delete from Connections where (SwitchMAC, Port) in "
+    //               "(select SwitchMAC, PortRow from UsersAndConnsFullInfo "
+    //               "where PortDesc == ? and Title == ?);");
+    // query.bindValue(0, port);
+    // query.bindValue(1, sw->title);
+    // query.exec();
+}
+
 void DBComms::disconnectFromSwitchPort(const QString& sw, const QString &port)
 {
     QSqlQuery query(db);
-    query.prepare("delete from Connections where ");
+    query.prepare("delete from Connections where (SwitchMAC, Port) in "
+                  "(select SwitchMAC, PortRow from UsersAndConnsFullInfo "
+                  "where PortDesc == ? and Title == ?);");
+    query.bindValue(0, port);
+    query.bindValue(1, sw);
+    query.exec();
+}
+
+void DBComms::removeUserHw(UserHW hw)
+{
+    QSqlQuery query(db);
+    query.prepare("delete from UserHardware where MACaddr == ?;");
+    query.bindValue(0, hw.mac);
+    query.exec();
+}
+
+void DBComms::removeUser(User u)
+{
+    QSqlQuery query(db);
+    query.prepare("delete from Users where IIN == ?;");
+    query.bindValue(0, u.iin);
+    query.exec();
 }
 
 void DBComms::addConnections(SwitchPtr sw, QVariantList ports, QVariantList macs, QVariantList descs)
@@ -446,7 +478,3 @@ void DBComms::unbreakPort(const QString& sw, const QString& port)
     query.bindValue(1, port);
     query.exec();
 }
-
-DBComms::UsersTableData::UsersTableData(DBComms *db)
-    : db(db){}
-    // , query(db->db) {}

@@ -18,6 +18,17 @@ UserHardwareForm::UserHardwareForm(
             this, &UserHardwareForm::setBuildingsCompleter);
     connect(ui->lHouseNo, &QComboBox::editTextChanged,
             this, [this]{emit addressChosen(address());});
+
+    connect(lStreet, &QComboBox::currentIndexChanged,
+            this, [this]{emit textChanged();});
+    connect(ui->lHouseNo, &QComboBox::currentIndexChanged,
+            this, [this]{emit textChanged();});
+    connect(ui->lUserMAC, &QLineEdit::textChanged,
+            this, [this]{emit textChanged();});
+    connect(ui->lApartNo, &QLineEdit::textChanged,
+            this, [this]{emit textChanged();});
+
+
 }
 
 void UserHardwareForm::presetMac(const QString& mac)
@@ -37,6 +48,14 @@ void UserHardwareForm::presetHw(const DBComms::UserHW & hw)
     presetAddr(hw.address);
     presetMac(hw.mac);
     ui->lApartNo->setText(QString::number(hw.apartNo));
+}
+
+void UserHardwareForm::clear()
+{
+    ui->lUserMAC->clear();
+    ui->lApartNo->clear();
+    ui->lHouseNo->clear();
+    lStreet->clear();
 }
 
 UserHardwareForm::~UserHardwareForm()

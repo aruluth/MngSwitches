@@ -117,7 +117,8 @@ public:
     QStringList getUplinkPorts(const SwitchModel &model) const;
     QStringList getUplinkPorts(SwitchPtr model) const;
 
-    void disconnectFromSwitchPort(const QString&, const QString&);
+    void disconnectFromSwitchPort(SwitchPtr, const QString&);
+    void disconnectFromSwitchPort(const QString& sw, const QString &port);
     void addConnections(SwitchPtr, QVariantList ports, QVariantList macs, QVariantList descs);
     void dropConnectionsFromSwitch(SwitchPtr);
 
@@ -129,30 +130,14 @@ public:
     getUsersTable();
 
 
+    void removeUserHw(UserHW);
+    void removeUser(User);
 private:
-    class UsersTableData {
-    private:
-        std::vector<User> users;
-        std::vector<UserHW> userhws;
-        std::map<QString,
-                 SwitchPtr>
-            switches;
-        std::vector<QString> ports;
-        DBComms* db;
-        QStringList filters;
-    public:
-        UsersTableData(DBComms* db);
-
-        UsersTableData& filterUser(const User&);
-        UsersTableData& filterAddr(const PhysAddress&);
-        UsersTableData& filterHw(const UserHW&);
-        UsersTableData& filterSwitch(SwitchPtr);
-    };
 
     void updateSwitches();
     void updateSModels();
     QSqlDatabase db;
-    friend class UsersWidget;
+    friend class UsersTableModel;
 
     [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
 

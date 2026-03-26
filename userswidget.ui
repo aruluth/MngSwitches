@@ -39,14 +39,14 @@
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="bRemUser">
+        <widget class="QPushButton" name="bRemUH">
          <property name="text">
           <string>Delete user's router</string>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="bRemUH">
+        <widget class="QPushButton" name="bRemUser">
          <property name="text">
           <string>Delete user</string>
          </property>

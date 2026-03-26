@@ -25,6 +25,7 @@ public:
 
     DBComms::User user() const;
     void presetUserID(int);
+    void clear();
 private:
     Ui::UserForm *ui;
     DBComms* db;
@@ -32,6 +33,9 @@ private:
 private slots:
     void setFieldsForUser(std::optional<DBComms::User> &user);
     void iinSet();
+
+signals:
+    void textChanged();
 };
 
 #endif // USERFORM_H

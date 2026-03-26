@@ -2,6 +2,8 @@
 #include "ui_userswidget.h"
 #include "util/userform.h"
 
+#include <QSqlRelationalTableModel>
+
 UsersWidget::UsersWidget(DBComms* db, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::UsersWidget)
@@ -18,11 +20,14 @@ UsersWidget::UsersWidget(DBComms* db, QWidget *parent)
     ui->horizontalLayout->insertWidget(1, uhform);
 
     ui->bRemUH->setForegroundRole(QPalette::Highlight);
-    ui->bRemUser->setForegroundRole(QPalette::Highlight);
+    ui->bRemUH->setForegroundRole(QPalette::Highlight);
 
     model = new UsersTableModel(db, this);
 
     ui->tableView->setModel(model);
+    ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    ui->tableView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
 
     connect(ui->bClear, &QPushButton::clicked,
             this, &UsersWidget::clear);
@@ -32,6 +37,11 @@ UsersWidget::UsersWidget(DBComms* db, QWidget *parent)
             this, &UsersWidget::deleteUser);
     connect(ui->bRemUH, &QPushButton::clicked,
             this, &UsersWidget::deleteUserHw);
+
+    connect(userform, &UserForm::textChanged,
+            this, &UsersWidget::updateFilters);
+    connect(uhform, &UserHardwareForm::textChanged,
+            this, &UsersWidget::updateFilters);
 }
 
 UsersWidget::~UsersWidget()
@@ -53,15 +63,29 @@ void UsersWidget::updateFilters() {
 
 void UsersWidget::deleteUser()
 {
-
+    // auto u = userform->user();
+    auto* selModel = ui->tableView->selectionModel();
+    if (!selModel->hasSelection()) return;
+    auto indexes = selModel->selectedRows();
+    foreach (auto& i, indexes) {
+        model->deleteUserAt(i.row());
+    }
 }
 
 void UsersWidget::deleteUserHw()
 {
-
+    auto* selModel = ui->tableView->selectionModel();
+    if (!selModel->hasSelection()) return;
+    auto indexes = selModel->selectedRows();
+    foreach (auto& i, indexes) {
+        model->deleteUserHwAt(i.row());
+    }
 }
 
 void UsersWidget::clear()
 {
-
+    model->clear();
+    userform->clear();
+    switchSelect->setCurrentIndex(0);
+    uhform->clear();
 }

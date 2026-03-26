@@ -26,7 +26,7 @@
  *   and data class through
  * - buttons for          -- added -- implemented
  *   - clearing table&fields  -- + -- -
- *   - searching              -- + -- -
+ *   - searching              -- + -- +
  *   - deleting user's router -- + -- -
  *   - deleting user          -- + -- -
  */

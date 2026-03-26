@@ -15,7 +15,9 @@ int main(int argc, char *argv[])
     const QStringList uiLanguages = QLocale::system().uiLanguages();
     for (const QString &locale : uiLanguages) {
         const QString baseName = "MngSwitches_" + QLocale(locale).name();
-        if (translator.load(":/i18n/" + baseName)) {
+        auto b = translator.load(baseName);
+        qDebug() << translator.filePath();
+        if (b) {
             a.installTranslator(&translator);
             break;
         }
