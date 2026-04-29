@@ -44,10 +44,13 @@ QVariant UsersTableModel::data(const QModelIndex & ind, int role) const
                    .arg(hw->address.street,
                         hw->address.buildingID)
                    .arg(hw->apartNo);
+        break;
     }
-    case 3:
+    case 3: {
         if (hw)
             return hw->mac;
+        break;
+    }
 
     case 4:
         if (sw)
@@ -95,7 +98,7 @@ void UsersTableModel::updateFilters(const DBComms::User& user,
         query.prepare("select * from UsersAndConnsFullInfo limit 10;");
     else {
         QString tmp("select * from UsersAndConnsFullInfo where ");
-        tmp += filters.join(' ');
+        tmp += filters.join(" and ");
         tmp += " limit 10;";
         query.prepare(tmp);
     }
@@ -164,7 +167,7 @@ void UsersTableModel::addFilter(
     bool caseSensitive)
 {
     if (!value.size()) return;
-    if (filters.size()) filters << " and ";
+    //if (filters.size()) filters << " and ";
     auto lhs = QString(caseSensitive ? "%1" : "upper(%1)")
                    .arg(field);
     auto rhs = QString(fullMatch ? "%1" : "%%1%")

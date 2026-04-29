@@ -154,12 +154,12 @@ QPushButton* ImportWidget::createNewUserBtn(
             auto uname =
                 QString("%1 %2")
                     .arg(user.surname, user.name);
-            auto* nameLabel = new QLabel(uname);
-            auto* uidLabel = new QLabel(QString::number(uid));
+            auto* nameLabel = new QTableWidgetItem(uname);
+            auto* uidLabel = new QTableWidgetItem(QString::number(uid));
             btnToCheck->setChecked(true);
             btnToCheck->setEnabled(true);
-            ui->tParsedInfo->setCellWidget(row, 2, nameLabel);
-            ui->tParsedInfo->setCellWidget(row, 3, uidLabel);
+            ui->tParsedInfo->setItem(row, 2, nameLabel);
+            ui->tParsedInfo->setItem(row, 3, uidLabel);
         });
 
         newUserDialog->open();
@@ -176,6 +176,8 @@ void ImportWidget::on_bErase_clicked()
 void ImportWidget::eraseTable() {
     ui->tParsedInfo->clearContents();
     // qDeleteAll(ui->tParsedInfo->findChildren<QWidget*>());
+    qDeleteAll(ui->tParsedInfo->findChildren<QRadioButton*>());
+    qDeleteAll(ui->tParsedInfo->findChildren<QButtonGroup*>());
     ui->tParsedInfo->setRowCount(0);
 }
 
@@ -197,8 +199,11 @@ void ImportWidget::on_bImport_clicked()
 
         auto* applyWidget = qobject_cast<QRadioButton*>(table->cellWidget(row, 4));
         if (applyWidget->isChecked()) {
-            auto mac = cell(row, 1)->text();
-            auto desc = cell(row, 2)->text();
+            auto* macCell = cell(row, 1);
+            auto* descCell = cell(row, 2);
+
+            auto mac = macCell->text();
+            auto desc = descCell->text();
             ports << lastPort;
             macs << mac;
             descs << desc;

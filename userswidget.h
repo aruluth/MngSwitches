@@ -16,19 +16,19 @@
  * - get the switch selector to work
  *   (maybe move it to a new class)  +
  * - dbcomms::UsersTableData:
- *   - come up with a way to use filters
- *   - define needed functions for the filter
- *   - define types for functions to use
- *   - define a way to clear filters
+ *   - come up with a way to use filters +
+ *   - define needed functions for the filter +-
+ *   - define types for functions to use +
+ *   - define a way to clear filters +
  * - use a signal to notify that the data has changed +
- * - userstablemodel::data()
+ * - userstablemodel::data() + 
  * - think the interaction between table model
- *   and data class through
+ *   and data class through +
  * - buttons for          -- added -- implemented
- *   - clearing table&fields  -- + -- -
- *   - searching              -- + -- +
- *   - deleting user's router -- + -- -
- *   - deleting user          -- + -- -
+ *   - clearing table&fields  -- + -- +
+ *   - searching              -- + -- +-
+ *   - deleting user's router -- + -- +
+ *   - deleting user          -- + -- +
  */
 
 namespace Ui {
