@@ -16,6 +16,7 @@ public:
         QWidget *parent = nullptr);
 
 signals:
+    void switchDoubleClicked(DBComms::SwitchPtr);
 private:
     QVBoxLayout *vlayout;
     AddNewUserDialog *dialog;

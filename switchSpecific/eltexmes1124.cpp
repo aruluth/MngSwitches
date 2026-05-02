@@ -14,4 +14,4 @@ EltexMES1124::string EltexMES1124::normalizeMAC(stringView mac) const {
     return mac.toString().toUpper();
 }
 
-EltexMES1124::EltexMES1124() : AbstractSwitchParser("0") {}
+EltexMES1124::EltexMES1124() : AbstractSwitchDriver("0") {}

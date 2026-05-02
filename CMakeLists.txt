@@ -35,7 +35,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         switchconnstablemodel.h switchconnstablemodel.cpp
         importwidget.h importwidget.cpp importwidget.ui
         switchSpecific/eltexmes1124.h switchSpecific/eltexmes1124.cpp
-        switchSpecific/AbstractSwitchParser.h
+        switchSpecific/AbstractSwitchDriver.h
         switchSpecific/snr_s2985g.h switchSpecific/snr_s2985g.cpp
         util/addnewuserdialog.h util/addnewuserdialog.cpp util/addnewuserdialog.ui
         util/userform.h util/userform.cpp util/userform.ui
@@ -45,6 +45,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         userswidget.h userswidget.cpp userswidget.ui
         util/userstablemodel.h util/userstablemodel.cpp
         util/switchcombobox.h util/switchcombobox.cpp
+        switchesform.h switchesform.cpp switchesform.ui
+        util/switchestable.h util/switchestable.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

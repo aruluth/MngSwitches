@@ -78,7 +78,15 @@ AllConnsWidget::AllConnsWidget(
         });
 
         // connect(tableView->verticalHeader(), &QHeaderView::doubleClicked, this, );
+        connect(tableView->verticalHeader(),
+                &QHeaderView::sectionDoubleClicked,
+                model,
+                &SwitchConnsTableModel::handleSwitchDoubleClicked);
 
+        connect(model,
+                &SwitchConnsTableModel::switchDoubleClicked,
+                this,
+                &AllConnsWidget::switchDoubleClicked);
 
         connect(tableView, &QTableView::clicked,
                 this, [=](const QModelIndex& ind){

@@ -6,6 +6,7 @@
 #include "allconnswidget.h"
 #include "importwidget.h"
 #include "userswidget.h"
+#include "switchesform.h"
 
 #include <QHBoxLayout>
 #include <QMainWindow>
@@ -29,6 +30,8 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+private slots:
+    void handleSwitchDoubleClick(DBComms::SwitchPtr);
 private:
     Ui::MainWindow *ui;
     QStackedWidget *stackedWidget;
@@ -45,5 +48,8 @@ private:
     ImportWidget *wImport;
     QPushButton *bUsers;
     UsersWidget *wUsers;
+    QPushButton *bSwitches;
+    SwitchesForm *wSwitches;
+
 };
 #endif // MAINWINDOW_H

@@ -51,7 +51,7 @@ QVariant SwitchConnsTableModel::headerData(
     if (role != Qt::DisplayRole)
         return QVariant();
     if (orientation == Qt::Vertical)
-        return switches[section];
+        return switches[section]->title;
     else
         return ports[section];
 }
@@ -83,6 +83,11 @@ int SwitchConnsTableModel::getPortStatus(const QModelIndex& ind) const
         portStatuses[swID].contains(port))
         return portStatuses[swID][port];
     return 0;
+}
+
+void SwitchConnsTableModel::handleSwitchDoubleClicked(int ind)
+{
+    emit switchDoubleClicked(switches.at(ind));
 }
 
 QPair<QString, QString> SwitchConnsTableModel::getSwitchPort(const QModelIndex & ind) const

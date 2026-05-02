@@ -28,4 +28,4 @@ SNR_S2985G::string SNR_S2985G::normalizeMAC(stringView mac) const {
     return res;
 }
 
-SNR_S2985G::SNR_S2985G() : AbstractSwitchParser("CPU") {}
+SNR_S2985G::SNR_S2985G() : AbstractSwitchDriver("CPU") {}

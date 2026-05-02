@@ -28,21 +28,25 @@ MainWindow::MainWindow(QWidget *parent)
     bSwitchConnections = new QPushButton(tr("Open Connections Table"), this);
     bImport = new QPushButton(tr("Import ARP table from switch"), this);
     bUsers = new QPushButton(tr("All users"), this);
+    bSwitches = new QPushButton(tr("Switch menu"), this);
 
     ui->verticalLayout->addWidget(bUsers);
     ui->verticalLayout->addWidget(bAddUser);
     ui->verticalLayout->addWidget(bSwitchConnections);
     ui->verticalLayout->addWidget(bImport);
+    ui->verticalLayout->addWidget(bSwitches);
 
     wUsers = new UsersWidget(db, this);
     wAddUser = new AddUserForm(db, this);
     wAllConnections = new AllConnsWidget(db, this);
     wImport = new ImportWidget(db, this);
+    wSwitches = new SwitchesForm(db, this);
 
     stackedWidget->addWidget(wUsers);
     stackedWidget->addWidget(wAllConnections);
     stackedWidget->addWidget(wAddUser);
     stackedWidget->addWidget(wImport);
+    stackedWidget->addWidget(wSwitches);
 
     connect(bUsers, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wUsers);});
@@ -52,11 +56,23 @@ MainWindow::MainWindow(QWidget *parent)
             [&]{stackedWidget->setCurrentWidget(wAllConnections);});
     connect(bImport, &QPushButton::clicked, this,
             [&]{stackedWidget->setCurrentWidget(wImport);});
-
+    connect(bSwitches, &QPushButton::clicked, this,
+            [&]{stackedWidget->setCurrentWidget(wSwitches);});
     // connect(this, &MainWindow::resizeEvent, this, &MainWindow::resizeDocks);//
+
+    connect(wAllConnections,
+            &AllConnsWidget::switchDoubleClicked,
+            this,
+            &MainWindow::handleSwitchDoubleClick);
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::handleSwitchDoubleClick(DBComms::SwitchPtr sw)
+{
+    stackedWidget->setCurrentWidget(wSwitches);
+    wSwitches->selectSwitch(sw);
 }

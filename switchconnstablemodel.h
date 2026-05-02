@@ -30,11 +30,18 @@ public:
     void breakPort(const QModelIndex&);
     void disconnectUser(const QModelIndex&);
     int getPortStatus(const QModelIndex&) const;
+
+public slots:
+    void handleSwitchDoubleClicked(int);
+
+signals:
+    void switchDoubleClicked(DBComms::SwitchPtr);
+
 private:
     QPair<QString, QString> getSwitchPort(const QModelIndex&) const;
     DBComms* db;
     QStringList ports;
-    QStringList switches;
+    QList<DBComms::SwitchPtr> switches;
     std::map<QString, std::map<QString, int>> conns;
     QMap<QString, QMap<QString, int>> portStatuses;
 };

@@ -1,5 +1,5 @@
 #include "importwidget.h"
-#include "switchSpecific/AbstractSwitchParser.h"
+#include "switchSpecific/AbstractSwitchDriver.h"
 #include "switchSpecific/eltexmes1124.h"
 #include "switchSpecific/snr_s2985g.h"
 #include "ui_importwidget.h"

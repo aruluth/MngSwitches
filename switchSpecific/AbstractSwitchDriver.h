@@ -1,10 +1,10 @@
-#ifndef ABSTRACTSWITCHPARSER_H
-#define ABSTRACTSWITCHPARSER_H
+#ifndef ABSTRACTSWITCHDRIVER_H
+#define ABSTRACTSWITCHDRIVER_H
 #include <QStringView>
 #include <QMap>
 #include <utility>
 
-class AbstractSwitchParser {
+class AbstractSwitchDriver {
 protected:
     using stringView = QStringView;
 
@@ -41,11 +41,11 @@ protected:
     // or have - instead of : as separators
     [[nodiscard]] virtual string normalizeMAC(stringView mac) const = 0;
 public:
-    AbstractSwitchParser(QString self) : self(std::move(self)) {};
+    AbstractSwitchDriver(QString self) : self(std::move(self)) {};
     [[nodiscard]] virtual Port2Mac parseARP(const string& data) const = 0;
     const QString self;
-    AbstractSwitchParser() = default;
-    ~AbstractSwitchParser() = default;
+    AbstractSwitchDriver() = default;
+    ~AbstractSwitchDriver() = default;
 };
 
-#endif // ABSTRACTSWITCHPARSER_H
+#endif // ABSTRACTSWITCHDRIVER_H

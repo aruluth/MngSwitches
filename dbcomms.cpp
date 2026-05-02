@@ -272,7 +272,35 @@ bool DBComms::addUserHw(int uid, const UserHW& hw) const {
     ins.bindValue(3, addrInd);
     ins.bindValue(4, hw.apartNo);
     ins.exec();
-    return ins.numRowsAffected() >= 0;
+    return ins.numRowsAffected() > 0;
+}
+
+bool DBComms::updateSwitch(SwitchPtr oldSw, const SwitchInfo& newSw)
+{
+    int addrId = addAddress(newSw.address);
+    QSqlQuery query(db);
+    query.prepare("update InstalledSwitch "
+                  "  set Title = ?, "
+                  "      IPaddr = ?, "
+                  "      AddrIndex = ?, "
+                  "      Description = ? "
+                  "where MACaddr = ?;");
+    query.bindValue(0, newSw.title);
+    query.bindValue(1, newSw.ip);
+    query.bindValue(2, addrId);
+    query.bindValue(3, newSw.description);
+    query.bindValue(4, oldSw->mac);
+
+    query.exec();
+    // qDebug() << query.lastError();
+    // qDebug() << query.numRowsAffected();
+    // qDebug() << query.next();
+    oldSw->address = newSw.address;
+    oldSw->description = newSw.description;
+    oldSw->title = newSw.title;
+    oldSw->ip = newSw.ip;
+
+    return query.numRowsAffected() > 0;
 }
 
 DBComms::UserHW DBComms::getUserHwOnSwitchPort(const QString& sw, const QString& portDesc) const
@@ -396,11 +424,11 @@ QStringList DBComms::getSwitchModelPorts(const SwitchModel &model) const {
         {model.id});
 }
 
-QStringList DBComms::getSwitchesOfModel(const SwitchModel & model) const {
-    QStringList res;
+QList<DBComms::SwitchPtr> DBComms::getSwitchesOfModel(const SwitchModel & model) const {
+    QList<DBComms::SwitchPtr> res;
     for (const auto& sw : switches)
         if (sw->model == model.type)
-            res << sw->title;
+            res.append(sw);
     return res;
 }
 

@@ -1,9 +1,9 @@
 #ifndef SNR_S2985G_H
 #define SNR_S2985G_H
 
-#include "AbstractSwitchParser.h"
+#include "AbstractSwitchDriver.h"
 
-class SNR_S2985G : public AbstractSwitchParser
+class SNR_S2985G : public AbstractSwitchDriver
 {
 private:
     string normalizeMAC(stringView mac) const override;

@@ -86,6 +86,8 @@ public:
     int addUser(const User&);
     bool addUserHw(const User&, const UserHW&);
     bool addUserHw(int uid, const UserHW&) const;
+
+    bool updateSwitch(SwitchPtr, const SwitchInfo&);
     bool addSwitchModel(const SwitchModel&);
     bool installSwitch(const SwitchModel&,
                        const PhysAddress&,
@@ -106,7 +108,7 @@ public:
         getSwitchConnectionsOfType(const SwitchModel &model) const;
 
     QStringList getSwitchModelPorts(const SwitchModel &) const;
-    QStringList getSwitchesOfModel(const SwitchModel &) const;
+    QList<SwitchPtr> getSwitchesOfModel(const SwitchModel &) const;
     QMap<QString, QMap<QString, int>> getPortStatusesForModel(const SwitchModel &model) const;
 
     QMap<QString, QPair<int, QString>> getMacAddrsInfo(const QList<QStringView> &) const;

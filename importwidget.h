@@ -6,7 +6,7 @@
 #include <QRadioButton>
 #include <QWidget>
 #include <map>
-#include "switchSpecific/AbstractSwitchParser.h"
+#include "switchSpecific/AbstractSwitchDriver.h"
 #include "util/addnewuserdialog.h"
 #include "util/switchcombobox.h"
 
@@ -32,7 +32,7 @@ private:
     void eraseTable();
     Ui::ImportWidget *ui;
     DBComms* db;
-    std::map<QString, std::unique_ptr<AbstractSwitchParser>> parsers;
+    std::map<QString, std::unique_ptr<AbstractSwitchDriver>> parsers;
     QPushButton *createNewUserBtn(
         int row,
         const QString &userMac,

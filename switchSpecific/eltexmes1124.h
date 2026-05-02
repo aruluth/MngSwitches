@@ -1,9 +1,9 @@
 #ifndef ELTEXMES1124_H
 #define ELTEXMES1124_H
 
-#include "AbstractSwitchParser.h"
+#include "AbstractSwitchDriver.h"
 
-class EltexMES1124: public AbstractSwitchParser
+class EltexMES1124: public AbstractSwitchDriver
 {
 private:
     string normalizeMAC(stringView sw) const override;
