@@ -129,12 +129,12 @@ bool SwitchesTableModel::setData(const QModelIndex &index, const QVariant &value
 bool SwitchesTableModel::addSwitch(DBComms::SwitchPtr sw)
 {
     auto ind = db->getSwitches().size();
-    auto pr = index(ind-1, 0);
+    auto pr = index(0, 0);
     beginInsertRows(pr, ind, ind);
 
     auto f = db->installSwitch(sw);
     endInsertRows();
-    emit dataChanged(index(ind, 0), index(ind, 4));
+    emit dataChanged(index(0, 0), index(ind+1, 4));
 
     return f;
 }

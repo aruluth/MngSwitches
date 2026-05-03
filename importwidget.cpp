@@ -162,6 +162,11 @@ QPushButton* ImportWidget::createNewUserBtn(
             ui->tParsedInfo->setItem(row, 3, uidLabel);
         });
 
+        connect(newUserDialog,
+            &AddNewUserDialog::accepted,
+            this,
+            [=] {btn->setVisible(false); });
+
         newUserDialog->open();
     });
     return btn;

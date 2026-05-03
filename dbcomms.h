@@ -22,7 +22,7 @@ public:
         QString street;
         QString buildingID;
 
-        bool isValid() {
+        bool isValid() const {
             return !street.isEmpty() && !buildingID.isEmpty();
         }
     };
