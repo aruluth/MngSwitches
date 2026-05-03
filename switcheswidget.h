@@ -1,5 +1,5 @@
-#ifndef SWITCHESFORM_H
-#define SWITCHESFORM_H
+#ifndef SWITCHESWIDGET_H
+#define SWITCHESWIDGET_H
 
 #include "dbcomms.h"
 #include "util/switchestable.h"
@@ -10,13 +10,13 @@ namespace Ui {
 class SwitchesForm;
 }
 
-class SwitchesForm : public QWidget
+class SwitchesWidget : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit SwitchesForm(DBComms* db, QWidget *parent = nullptr);
-    ~SwitchesForm();
+    explicit SwitchesWidget(DBComms* db, QWidget *parent = nullptr);
+    ~SwitchesWidget();
     void selectSwitch(DBComms::SwitchPtr);
 
 private:
@@ -25,4 +25,4 @@ private:
     SwitchesTable* table;
 };
 
-#endif // SWITCHESFORM_H
+#endif // SWITCHESWIDGET_H

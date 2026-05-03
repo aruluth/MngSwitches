@@ -6,7 +6,7 @@
 #include "allconnswidget.h"
 #include "importwidget.h"
 #include "userswidget.h"
-#include "switchesform.h"
+#include "switcheswidget.h"
 
 #include <QHBoxLayout>
 #include <QMainWindow>
@@ -49,7 +49,7 @@ private:
     QPushButton *bUsers;
     UsersWidget *wUsers;
     QPushButton *bSwitches;
-    SwitchesForm *wSwitches;
+    SwitchesWidget *wSwitches;
 
 };
 #endif // MAINWINDOW_H

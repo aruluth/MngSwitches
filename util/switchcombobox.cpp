@@ -51,7 +51,7 @@ QVariant SwitchListModel::data(const QModelIndex &ind, int role) const
     auto cur = getSwitch(ind.row());
     if (role == Qt::DisplayRole) {
         if (!cur) return tr("-- select a switch --");
-        return QString("%1 (%2)").arg(cur->title, cur->model);
+        return QString("%1 (%2)").arg(cur->title, cur->model->type);
     }
     if (role == Qt::ToolTipRole) {
         if (cur)
@@ -62,14 +62,14 @@ QVariant SwitchListModel::data(const QModelIndex &ind, int role) const
                       "IP: %7\n"
                       "Ports: %8/%9 used.").arg(
                 cur->title,
-                cur->model,
+                cur->model->type,
                 cur->description,
                 cur->address.street,
                 cur->address.buildingID,
                 cur->mac,
                 cur->ip).arg(
                 cur->used).arg(
-                cur->capacity);
+                cur->model->capacity);
     }
     return QVariant();
 }
@@ -79,8 +79,8 @@ Qt::ItemFlags SwitchListModel::flags(const QModelIndex &ind) const
     if (ind.row() == 0)
         return Qt::ItemFlags();
     if (!usedSelectable)
-        if (const auto& sw = selectedSwitches[ind.row()-1];
-                sw->capacity <= sw->used)
+        if (auto sw = selectedSwitches[ind.row()-1];
+                sw->model->capacity <= sw->used)
             return Qt::ItemFlags();
     return QAbstractListModel::flags(ind);
 }

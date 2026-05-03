@@ -11,7 +11,7 @@ class SwitchConnsTableModel : public QAbstractTableModel
     Q_OBJECT
 public:
     explicit SwitchConnsTableModel(
-        const DBComms::SwitchModel& switchModel,
+        DBComms::ModelPtr switchModel,
         DBComms* db,
         QObject *parent = nullptr);
 

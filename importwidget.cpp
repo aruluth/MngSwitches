@@ -52,8 +52,8 @@ void ImportWidget::on_bParse_clicked()
     }
 
     // const auto& sw = switches.at(ui->cSwitches->currentData().toString()).get();
-    Q_ASSERT(parsers.contains(sw->model));
-    const auto& parser = parsers.at(sw->model);
+    Q_ASSERT(parsers.contains(sw->model->type));
+    const auto& parser = parsers.at(sw->model->type);
     const auto& text = ui->fArpTable->toPlainText();
     if (text.isEmpty()) return;
     auto data = parser->parseARP(text); // {port - {macs}}

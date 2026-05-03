@@ -40,7 +40,7 @@ MainWindow::MainWindow(QWidget *parent)
     wAddUser = new AddUserForm(db, this);
     wAllConnections = new AllConnsWidget(db, this);
     wImport = new ImportWidget(db, this);
-    wSwitches = new SwitchesForm(db, this);
+    wSwitches = new SwitchesWidget(db, this);
 
     stackedWidget->addWidget(wUsers);
     stackedWidget->addWidget(wAllConnections);

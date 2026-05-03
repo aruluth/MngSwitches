@@ -1,6 +1,6 @@
 #include "switchestable.h"
 
-#include "streetcombobox.h"
+#include "addreditor.h"
 
 #include <QHBoxLayout>
 #include <QLineEdit>
@@ -22,6 +22,12 @@ void SwitchesTable::scrollToSwitch(DBComms::SwitchPtr sw)
     auto ind = md->indexOfSwitch(sw);
     scrollTo(ind);
     selectRow(ind.row());
+}
+
+void SwitchesTable::addSwitch(DBComms::SwitchPtr sw)
+{
+    auto* md = qobject_cast<SwitchesTableModel*>(model());
+    md->addSwitch(sw);
 }
 
 
@@ -60,9 +66,9 @@ QVariant SwitchesTableModel::data(const QModelIndex &index, int role) const
     case 0:
         return tr("%1 (%2/%3)").arg(sw->title)
                                .arg(sw->used)
-                               .arg(sw->capacity);
+                               .arg(sw->model->capacity);
     case 1:
-        return sw->model;
+        return sw->model->type;
     case 2:
         return QString("%1\n%2").arg(sw->mac, sw->ip);
     case 3:
@@ -105,12 +111,12 @@ QVariant SwitchesTableModel::headerData(int section, Qt::Orientation orientation
 bool SwitchesTableModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
     auto existingSwitch = db->getSwitches()[index.row()];
-    auto newSwitch = value.value<DBComms::SwitchInfo>();
-    if (existingSwitch->address.street == newSwitch.address.street &&
-        existingSwitch->address.buildingID == newSwitch.address.buildingID &&
-        existingSwitch->description == newSwitch.description &&
-        existingSwitch->ip == newSwitch.ip &&
-        existingSwitch->title == newSwitch.title)
+    auto newSwitch = value.value<DBComms::SwitchPtr>();
+    if (existingSwitch->address.street == newSwitch->address.street &&
+        existingSwitch->address.buildingID == newSwitch->address.buildingID &&
+        existingSwitch->description == newSwitch->description &&
+        existingSwitch->ip == newSwitch->ip &&
+        existingSwitch->title == newSwitch->title)
         return false;
 
     if (db->updateSwitch(existingSwitch, newSwitch)){
@@ -118,6 +124,19 @@ bool SwitchesTableModel::setData(const QModelIndex &index, const QVariant &value
         return true;
     }
     return false;
+}
+
+bool SwitchesTableModel::addSwitch(DBComms::SwitchPtr sw)
+{
+    auto ind = db->getSwitches().size();
+    auto pr = index(ind-1, 0);
+    beginInsertRows(pr, ind, ind);
+
+    auto f = db->installSwitch(sw);
+    endInsertRows();
+    emit dataChanged(index(ind, 0), index(ind, 4));
+
+    return f;
 }
 
 
@@ -137,7 +156,7 @@ QWidget *SwitchesTableDelegate::createEditor(QWidget *parent, const QStyleOption
     if (col == 0 || col == 3)
         return new QLineEdit(parent);
     if (col == 4)
-        return new AddrEditor(parent, db);
+        return new AddrEditor(db, parent);
 
     return nullptr;
 }
@@ -163,20 +182,23 @@ void SwitchesTableDelegate::setModelData(QWidget *editor,
                                          const QModelIndex &index) const
 {
     auto* md = qobject_cast<SwitchesTableModel*>(model);
-    DBComms::SwitchInfo sw  = *(db->getSwitches()[index.row()].get());
+    auto old = db->getSwitches()[index.row()];
+    DBComms::SwitchPtr sw  = std::make_shared<DBComms::SwitchInfo>(*old);
     int col  = index.column();
 
     if (col == 4) {
         auto addr = qobject_cast<AddrEditor*>(editor)->getAddr();
-        sw.address = addr;
+        if (addr.isValid())
+            sw->address = addr;
     }
     else {
-        auto text = qobject_cast<QLineEdit*>(editor)->text();
-        if (col == 0) sw.title = text;
-        if (col == 3) sw.description = text;
-        if (col == 2)
-            if (qobject_cast<QLineEdit*>(editor)->hasAcceptableInput())
-                sw.ip = text;
+        auto* ed  = qobject_cast<QLineEdit*>(editor);
+        auto text = ed->text();
+        if (text.isEmpty()) return;
+        if (col == 0) sw->title = text;
+        if (col == 3) sw->description = text;
+        if (col == 2 && ed->hasAcceptableInput())
+            sw->ip = text;
     }
     model->setData(index, QVariant::fromValue(sw));
 }
@@ -185,35 +207,5 @@ SwitchesTableDelegate::SwitchesTableDelegate(DBComms *db, QObject *parent)
     : QStyledItemDelegate(parent)
     , db(db)
 {}
-
-AddrEditor::AddrEditor(QWidget *parent, DBComms* db)
-    : QWidget(parent)
-    , db(db)
-{
-    auto* l = new QHBoxLayout(this);
-    street = new StreetComboBox(this, db->getStreetList());
-    building = new QLineEdit(this);
-
-    street->view()->setMinimumWidth(street->sizeHint().width());
-    l->setContentsMargins(0,0,0,0);
-    l->setSpacing(0);
-
-    l->addWidget(street);
-    l->addWidget(building);
-    setLayout(l);
-}
-
-void AddrEditor::setAddr(const DBComms::PhysAddress& addr)
-{
-    street->setCurrentIndex(
-        street->findText(addr.street));
-    building->setText(addr.buildingID);
-}
-
-DBComms::PhysAddress AddrEditor::getAddr() const
-{
-    return {street->currentText(),
-            building->text()};
-}
 
 

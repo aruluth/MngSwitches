@@ -3,7 +3,7 @@
 #include <QBrush>
 
 SwitchConnsTableModel::SwitchConnsTableModel(
-    const DBComms::SwitchModel& switchModel,
+    DBComms::ModelPtr switchModel,
     DBComms* db,
     QObject *parent)
     : QAbstractTableModel(parent), db(db)

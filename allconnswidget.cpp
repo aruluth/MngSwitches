@@ -19,8 +19,8 @@ AllConnsWidget::AllConnsWidget(
     dialog = new AddNewUserDialog(db, this);
     // vlayout->addWidget(new QPushButton("oh noes", this));
 
-    foreach(const auto& sw, db->getSwitchTypes()) {
-        auto label = new QLabel(sw.model, this);
+    for (const auto& [id, sw] : db->getSwitchTypes()) {
+        auto label = new QLabel(sw->type, this);
         auto tableView = new QTableView(this);
         auto model = new SwitchConnsTableModel(sw, db);
 

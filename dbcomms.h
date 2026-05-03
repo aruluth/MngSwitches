@@ -21,6 +21,10 @@ public:
     struct PhysAddress { // 500
         QString street;
         QString buildingID;
+
+        bool isValid() {
+            return !street.isEmpty() && !buildingID.isEmpty();
+        }
     };
 
     struct UserHW {
@@ -38,18 +42,17 @@ public:
         int id;
     };
 
+    using ModelPtr = std::shared_ptr<SwitchModel>;
+
     struct SwitchInfo { // 300
-        QString model;
-        int modelID;
-        int capacity;
+        ModelPtr model;
         int used;
         QString title;
         QString serial;
         QString ip;
         QString mac;
         QString description;
-        PhysAddress address;
-
+        PhysAddress address;        
         bool operator<(const SwitchInfo& r) {
             return this->title < r.title;
         }
@@ -87,11 +90,9 @@ public:
     bool addUserHw(const User&, const UserHW&);
     bool addUserHw(int uid, const UserHW&) const;
 
-    bool updateSwitch(SwitchPtr, const SwitchInfo&);
-    bool addSwitchModel(const SwitchModel&);
-    bool installSwitch(const SwitchModel&,
-                       const PhysAddress&,
-                       SwitchPtr);
+    bool updateSwitch(SwitchPtr, SwitchPtr);
+    bool addSwitchModel(ModelPtr);
+    bool installSwitch(SwitchPtr);
 
     std::optional<User> findUserByIin(const QString& iin);
     std::optional<User> findUserByID(int);
@@ -101,22 +102,22 @@ public:
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     // const QString addrToString(const PhysAddress&);
 
-    const std::vector<SwitchModel> &getSwitchTypes() const ;
+    const std::map<int, DBComms::ModelPtr>& getSwitchTypes() const ;
 
 
     std::map<QString, std::map<QString, int>>
-        getSwitchConnectionsOfType(const SwitchModel &model) const;
+        getSwitchConnectionsOfType(ModelPtr) const;
 
-    QStringList getSwitchModelPorts(const SwitchModel &) const;
-    QList<SwitchPtr> getSwitchesOfModel(const SwitchModel &) const;
-    QMap<QString, QMap<QString, int>> getPortStatusesForModel(const SwitchModel &model) const;
+    QStringList getSwitchModelPorts(ModelPtr ) const;
+    QList<SwitchPtr> getSwitchesOfModel(ModelPtr) const;
+    QMap<QString, QMap<QString, int>> getPortStatusesForModel(ModelPtr model) const;
 
     QMap<QString, QPair<int, QString>> getMacAddrsInfo(const QList<QStringView> &) const;
 
     void breakPort(const QString& sw, const QString& port);
     void unbreakPort(const QString& sw, const QString& port);
     const std::vector<SwitchPtr>& getSwitches() const;
-    QStringList getUplinkPorts(const SwitchModel &model) const;
+    QStringList getUplinkPorts(ModelPtr model) const;
     QStringList getUplinkPorts(SwitchPtr model) const;
 
     void disconnectFromSwitchPort(SwitchPtr, const QString&);
@@ -144,7 +145,7 @@ private:
     [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
 
     std::vector<SwitchPtr> switches;
-    std::vector<SwitchModel> models;
+    std::map<int, ModelPtr> models;
     int addAddress(const PhysAddress&) const;
 
     template <typename T>

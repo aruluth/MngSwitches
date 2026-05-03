@@ -6,7 +6,6 @@
 #include <QTableView>
 #include <QWidget>
 #include "../dbcomms.h"
-#include "streetcombobox.h"
 
 class SwitchesTable : public QTableView
 {
@@ -15,6 +14,9 @@ public:
     SwitchesTable(DBComms* db, QWidget* parent);
     
     void scrollToSwitch(DBComms::SwitchPtr);
+
+public slots:
+    void addSwitch(DBComms::SwitchPtr);
 private:
     DBComms* db;
 };
@@ -33,7 +35,7 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
-
+    bool addSwitch(DBComms::SwitchPtr);
 private:
     DBComms* db;
 };
@@ -54,18 +56,5 @@ private:
 
 };
 
-class AddrEditor : public QWidget {
-    Q_OBJECT
-
-public:
-    AddrEditor(QWidget* parent, DBComms* db);
-    void setAddr(const DBComms::PhysAddress&);
-    DBComms::PhysAddress getAddr() const;
-
-private:
-    StreetComboBox* street;
-    QLineEdit* building;
-    DBComms* db;
-};
 
 #endif // SWITCHESTABLE_H
