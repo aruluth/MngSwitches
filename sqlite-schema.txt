@@ -19,7 +19,8 @@ CREATE TABLE SwitchPorts(
         ID int REFERENCES SwitchModel(ID) on update cascade not null,
         PortDesc text,
         IsUplink int default false,
-        constraint SPorts_PK primary key (ID, PortDesc)
+        row integer primary key autoincrement,
+        unique (ID, PortDesc)
 );
 CREATE TABLE Connections (
         SwitchMAC text not NULL,
@@ -28,7 +29,7 @@ CREATE TABLE Connections (
         Description text,
         constraint Conn_FK_SID foreign key (SwitchMAC) references InstalledSwitch(MACaddr),
         constraint Conn_FK_UID FOREIGN key (UserHwMAC) references UserHardware(MACaddr),
-        constraint Conn_FK_Port foreign key (Port) references SwitchPorts(ROWID),
+        constraint Conn_FK_Port foreign key (Port) references SwitchPorts(row),
         constraint Conn_PK_SUID primary key (SwitchMAC, UserHwMAC)
 );
 CREATE TABLE "Users"(
@@ -61,22 +62,47 @@ CREATE TABLE 'BrokenPorts' (
 		Port int not null,
 		constraint Broken_PK primary key (SwitchMAC, Port),
 		constraint Broken_MAC_FK foreign key (SwitchMAC) references InstalledSwitch(MACaddr),
-		constraint Broken_Port_FK foreign key (Port) references SwitchPorts (rowid)
+                constraint Broken_Port_FK foreign key (Port) references SwitchPorts (row)
 );
 CREATE VIEW UserInfoAndHardware as
         select 
                 uh.Description,
                 uh.MACaddr,
                 u.Name,
-                u.rowid as UserID,
+                u.ID as UserID,
                 b.Street as AddrStreet,
                 b.HouseNo as AddrBuilding,
                 uh.RoomNo as AddrApt
         from UserHardware uh 
                 join Users u on u.ID == uh.User
                 join Buildings b on b.rowid == uh.InstallAddress;
+CREATE TRIGGER checkIfPortIsUsed before INSERT on Connections 
+begin
+        select raise(FAIL, 'this port is already in use')
+        from Connections cs where new.Port == cs.Port and new.SwitchMAC == cs.SwitchMAC;
+end;
+CREATE TRIGGER checkIfPortExists before insert on Connections
+when new.Port not in (
+        select sp.row from SwitchPorts sp join InstalledSwitch ins
+        on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
+begin
+        select raise(FAIL, 'no such port for this type of switch');
+end;
+CREATE TRIGGER checkIfBrokenPortExists before insert on BrokenPorts
+when new.Port not in (
+        select sp.row from SwitchPorts sp join InstalledSwitch ins
+        on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
+begin
+        select raise(FAIL, 'no such port for this type of switch');
+end;
+CREATE TRIGGER checkIfPortNotBroken before insert on Connections
+begin
+		select raise(FAIL, 'selected port is broken')
+		from BrokenPorts br where br.Port == new.Port and new.SwitchMAC == br.SwitchMAC;
+end;
 CREATE VIEW InstalledSwitchesFullInfo as select 
         (select s.Type from SwitchModel s where s.ID == i.ID) as Type, 
+        i.ID as ModelID,
         (select s.Capacity from SwitchModel s where i.ID == s.ID) as Capacity,
         (select count(*) from Connections c where c.SwitchMAC == i.MACaddr) as Used,
         i.Title,
@@ -87,47 +113,38 @@ CREATE VIEW InstalledSwitchesFullInfo as select
         b.Street,
         b.HouseNo 
 from InstalledSwitch i join Buildings b  on b.rowid==i.AddrIndex;
-CREATE VIEW AllSwitchesPorts as 
-        with connsJswitch as (select * from Connections c 
-                                                        join InstalledSwitch ins on c.SwitchMAC == ins.MACaddr
-                                                        join UserHardware uh on c.UserHwMAC == uh.MACaddr),
-                 switchJports as (select *, sp.ROWID as ind from InstalledSwitch t 
-                                                        join SwitchPorts sp on t.ID == sp.ID)
-        select 
-                sp.ID as ModelID,
-                sp.Title,
-                sp.MACaddr,  
-                sp.PortDesc,  
-                cs.Description,
-                cs.UserHwMAC,
-                cs."User" as UserID
-        from switchJports sp full join connsJswitch cs 
-                on sp.MACaddr == cs.MACaddr and cs.Port == sp.ind;
-CREATE TRIGGER checkIfPortIsUsed before INSERT on Connections 
-begin
-        select raise(FAIL, 'this port is already in use')
-        from Connections cs where new.Port == cs.Port and new.SwitchMAC == cs.SwitchMAC;
-end;
-CREATE TRIGGER checkIfPortExists before insert on Connections
-when new.Port not in (
-        select sp.ROWID from SwitchPorts sp join InstalledSwitch ins 
-        on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
-begin
-        select raise(FAIL, 'no such port for this type of switch');
-end;
-CREATE TRIGGER checkIfBrokenPortExists before insert on BrokenPorts
-when new.Port not in (
-        select sp.ROWID from SwitchPorts sp join InstalledSwitch ins 
-        on sp.ID == ins.ID where ins.MACaddr == new.SwitchMAC)
-begin
-        select raise(FAIL, 'no such port for this type of switch');
-end;
-CREATE TRIGGER checkIfPortNotBroken before insert on Connections
-begin
-		select raise(FAIL, 'selected port is broken')
-		from BrokenPorts br where br.Port == new.Port and new.SwitchMAC == br.SwitchMAC;
-end;
+CREATE VIEW AllSwitchesPorts as
+with connsJswitch as (select * from Connections c 
+                            join InstalledSwitch ins on c.SwitchMAC == ins.MACaddr
+                            join UserHardware uh on c.UserHwMAC == uh.MACaddr),
+         switchJports as (select * from InstalledSwitch t
+                            join SwitchPorts sp on t.ID == sp.ID)
+select 
+        sp.ID as ModelID,
+        sp.Title,
+        sp.MACaddr,  
+        sp.PortDesc,  
+        sp.row,
+        sp.IsUplink,
+        (case when (sp.MACaddr, sp."row") in (select * from BrokenPorts) then 1 else 0 end) as IsBroken,
+        cs.Description,
+        cs.UserHwMAC,
+        cs."User" as UserID
+from switchJports sp full join connsJswitch cs 
+        on sp.MACaddr == cs.MACaddr and cs.Port == sp.row;
+CREATE VIEW UsersAndConnsFullInfo as
+select 
+	u.ID, u.IIN, u.Name, u.Surname, u.Patronym,
+	uh.MACaddr as UserMAC,
+	bb.Street as UHStreet, bb.HouseNo as UHHouse, uh.RoomNo as UHRoom,
+	i.Title, i.MACaddr as SwitchMAC,
+	b.Street as SwitchStreet, b.HouseNo as SwitchHouse,
+	sp.PortDesc, sp.row as PortRow
+from UserHardware uh 
+		 full join Users u on uh."User" == u.ID 
+		 left join Buildings bb on uh.InstallAddress == bb.rowid
+		 left join Connections c on uh.MACaddr == c.UserHwMAC 
+		 left join InstalledSwitch i on i.MACaddr == c.SwitchMAC 
+		 left join Buildings b on i.AddrIndex == b.rowid
+		 left join SwitchPorts sp on sp."row" == c.Port;
 /* No STAT tables available */
-SQLite version 3.52.0 2026-03-06 16:01:44
-Enter ".help" for usage hints.
-[?2004hsqlite> ^C[?2004l[?2004h[C[C[C[C[C[C[C[C^C[?2004l
