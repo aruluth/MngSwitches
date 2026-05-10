@@ -41,6 +41,7 @@ class UsersWidget : public QWidget
 
 public:
     explicit UsersWidget(DBComms* db,
+                         SwitchesListModel* swlm,
                          QWidget *parent = nullptr);
     ~UsersWidget();
 

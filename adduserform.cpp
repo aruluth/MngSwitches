@@ -14,10 +14,7 @@
 #include "util/userform.h"
 #include "util/userhardwareform.h"
 
-
-AddUserForm::AddUserForm(
-    DBComms* db,
-    QWidget *parent)
+AddUserForm::AddUserForm(DBComms *db, SwitchesListModel *swlm, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::AddUserForm)
     , db(db)
@@ -26,7 +23,7 @@ AddUserForm::AddUserForm(
 
     fHardware = new UserHardwareForm(db, this);
     fUser = new UserForm(db, this);
-    switchBox = new SwitchComboBox(db, false, this);
+    switchBox = new SwitchComboBox(swlm, false, this);
 
     ui->horizontalLayout_2->insertWidget(0, fUser);
     ui->horizontalLayout_2->insertWidget(1, fHardware);
@@ -49,7 +46,7 @@ AddUserForm::AddUserForm(
             this, &AddUserForm::saveUserInfo);
 
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    // ui->horizontalLayout->setSizeConstraint(QLayout::SetNoConstraint);
+
 }
 
 AddUserForm::~AddUserForm()

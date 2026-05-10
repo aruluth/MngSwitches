@@ -21,6 +21,7 @@ class AddUserForm : public QWidget
 public:
     explicit AddUserForm(
         DBComms* db,
+        SwitchesListModel* swlm,
         QWidget *parent = nullptr);
     ~AddUserForm();
 

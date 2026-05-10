@@ -3,6 +3,7 @@
 
 #include "dbcomms.h"
 #include "util/addnewuserdialog.h"
+#include "util/switcheslistmodel.h"
 
 #include <QVBoxLayout>
 #include <QWidget>
@@ -13,6 +14,7 @@ class AllConnsWidget : public QWidget
 public:
     explicit AllConnsWidget(
         DBComms* db,
+        SwitchesListModel* swlist,
         QWidget *parent = nullptr);
 
 signals:

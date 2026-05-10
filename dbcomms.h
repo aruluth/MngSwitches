@@ -125,16 +125,9 @@ public:
     void addConnections(SwitchPtr, QVariantList ports, QVariantList macs, QVariantList descs);
     void dropConnectionsFromSwitch(SwitchPtr);
 
-    std::tuple<
-        std::vector<User>,
-        std::vector<UserHW>,
-        std::reference_wrapper<SwitchInfo>,
-        QString>
-    getUsersTable();
-
-
     void removeUserHw(UserHW);
     void removeUser(User);
+    QList<SwitchPtr> getAllSwitches();
 private:
 
     void updateSwitches();

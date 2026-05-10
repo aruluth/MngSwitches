@@ -50,7 +50,6 @@ private:
     QPushButton *bAddUser;
     QPushButton *bSwitchConnections;
     AddUserForm *wAddUser;
-    DBComms *db;
     AllConnsWidget *wAllConnections;
     QPushButton *bImport;
     ImportWidget *wImport;
@@ -59,5 +58,7 @@ private:
     QPushButton *bSwitches;
     SwitchesWidget *wSwitches;
 
+    DBComms *db;
+    SwitchesListModel *switches;
 };
 #endif // MAINWINDOW_H

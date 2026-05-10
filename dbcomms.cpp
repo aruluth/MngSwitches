@@ -109,6 +109,35 @@ void DBComms::removeUser(User u)
     query.exec();
 }
 
+QList<DBComms::SwitchPtr> DBComms::getAllSwitches()
+{
+    QList<SwitchPtr> result;
+    QSqlQuery querySwitches(db);
+    querySwitches.prepare("select * from InstalledSwitchesFullInfo;");
+    querySwitches.exec();
+    if (auto s = querySwitches.size(); s != -1)
+        result.reserve(querySwitches.size());
+    while (querySwitches.next()) {
+        auto mod = models[querySwitches.value("ModelID").toInt()];
+        result.push_back(
+            std::make_shared<SwitchInfo>(
+                mod,
+                querySwitches.value("Used").toInt(),
+                querySwitches.value("Title").toString(),
+                querySwitches.value("SerialNo").toString(),
+                querySwitches.value("IPaddr").toString(),
+                querySwitches.value("MACaddr").toString(),
+                querySwitches.value("Description").toString(),
+                DBComms::PhysAddress(
+                    querySwitches.value("Street").toString(),
+                    querySwitches.value("HouseNo").toString()
+                    )
+                )
+            );
+    }
+    return result;
+}
+
 void DBComms::addConnections(SwitchPtr sw, QVariantList ports, QVariantList macs, QVariantList descs)
 {
     QSqlQuery query(db);

@@ -11,7 +11,9 @@
 #include <QPushButton>
 #include <QMessageBox>
 
-ImportWidget::ImportWidget(DBComms* db, QWidget *parent)
+ImportWidget::ImportWidget(DBComms* db,
+                           SwitchesListModel *swlm,
+                           QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::ImportWidget)
     , db(db)
@@ -26,7 +28,7 @@ ImportWidget::ImportWidget(DBComms* db, QWidget *parent)
     parsers.insert({"Eltex MES1124", std::move(eltex)});
     parsers.insert({"SNR-S2985G-24T-POE-E", std::move(snr)});
 
-    switchesBox = new SwitchComboBox(db, true, this);
+    switchesBox = new SwitchComboBox(swlm, true, this);
     ui->gridLayout->addWidget(switchesBox, 0, 1);
 }
 

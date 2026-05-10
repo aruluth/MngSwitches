@@ -4,7 +4,9 @@
 
 #include <QSqlRelationalTableModel>
 
-UsersWidget::UsersWidget(DBComms* db, QWidget *parent)
+UsersWidget::UsersWidget(DBComms* db,
+                         SwitchesListModel *swlm,
+                         QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::UsersWidget)
 {
@@ -12,7 +14,7 @@ UsersWidget::UsersWidget(DBComms* db, QWidget *parent)
 
     userform = new UserForm(db, this);
     uhform = new UserHardwareForm(db, this);
-    switchSelect = new SwitchComboBox(db, true, this);
+    switchSelect = new SwitchComboBox(swlm, true, this);
 
     ui->vl->insertWidget(0, switchSelect);
 

@@ -50,6 +50,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         util/addswitchdialog.h util/addswitchdialog.cpp util/addswitchdialog.ui
         util/switchmodellistmodel.h util/switchmodellistmodel.cpp
         util/addreditor.h util/addreditor.cpp
+        util/switcheslistmodel.h util/switcheslistmodel.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

@@ -19,7 +19,9 @@ class ImportWidget : public QWidget
     Q_OBJECT
 
 public:
-    explicit ImportWidget(DBComms* db, QWidget *parent = nullptr);
+    explicit ImportWidget(DBComms* db,
+                          SwitchesListModel* swlm,
+                          QWidget *parent = nullptr);
     ~ImportWidget();
 
 private slots:

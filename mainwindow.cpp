@@ -21,6 +21,7 @@ MainWindow::MainWindow(QWidget *parent)
         "db (*.sqlite)");
 
     db = new DBComms(openfile, this);
+    switches = new SwitchesListModel(db, this);
 
     stackedWidget = ui->stackedWidget;
 
@@ -36,10 +37,10 @@ MainWindow::MainWindow(QWidget *parent)
     ui->verticalLayout->addWidget(bImport);
     ui->verticalLayout->addWidget(bSwitches);
 
-    wUsers = new UsersWidget(db, this);
-    wAddUser = new AddUserForm(db, this);
-    wAllConnections = new AllConnsWidget(db, this);
-    wImport = new ImportWidget(db, this);
+    wUsers = new UsersWidget(db, switches, this);
+    wAddUser = new AddUserForm(db, switches, this);
+    wAllConnections = new AllConnsWidget(db, switches, this);
+    wImport = new ImportWidget(db, switches, this);
     wSwitches = new SwitchesWidget(db, this);
 
     stackedWidget->addWidget(wUsers);

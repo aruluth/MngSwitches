@@ -2,29 +2,30 @@
 #define SWITCHCOMBOBOX_H
 
 #include <QComboBox>
+#include <QSortFilterProxyModel>
 #include "../dbcomms.h"
+#include "switcheslistmodel.h"
 
 class SwitchComboBox : public QComboBox
 {
     Q_OBJECT
 public:
-    SwitchComboBox(DBComms* db,
+    SwitchComboBox(SwitchesListModel* swlm,
                    bool usedSelectable,
                    QWidget* parent = nullptr);
 
     DBComms::SwitchPtr currentSwitch() const;
-private:
-    DBComms* db;
+
 public slots:
     void setAddrToLookUp(const DBComms::PhysAddress&);
 signals:
     void switchSelected(DBComms::SwitchPtr);
 };
 
-class SwitchListModel : public QAbstractListModel {
+class SwitchListModel : public QSortFilterProxyModel {
     Q_OBJECT
 public:
-    SwitchListModel(DBComms* db,
+    SwitchListModel(SwitchesListModel* source,
                     bool usedSelectable,
                     QWidget* parent = nullptr);
 
@@ -34,22 +35,16 @@ public:
 
     Qt::ItemFlags flags(const QModelIndex& ind) const override;
 
-    void filterByAddr(const DBComms::PhysAddress& addr);
-    DBComms::SwitchPtr getSwitch(int) const;
+    void sortByAddr(const DBComms::PhysAddress& addr);
+    QModelIndex mapToSource(const QModelIndex &proxyIndex) const override;
+    QModelIndex mapFromSource(const QModelIndex &sourceIndex) const override;
+
 private:
-    DBComms* db;
-    std::vector<
-        DBComms::SwitchPtr>
-        selectedSwitches;
+    DBComms::PhysAddress filterAddr;
     bool usedSelectable;
 
-    template <typename T>
-    void fillSelectionFromRange(T range) {
-        selectedSwitches.clear();
-        // selectedSwitches.reserve(range.size());
-        for (auto s : range)
-            selectedSwitches.push_back(s);
-    }
+protected:
+    bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
 };
 
 #endif // SWITCHCOMBOBOX_H

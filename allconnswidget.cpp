@@ -11,6 +11,7 @@
 
 AllConnsWidget::AllConnsWidget(
     DBComms* db,
+    SwitchesListModel *swlist,
     QWidget *parent)
     : QWidget{parent}
 {
@@ -22,7 +23,8 @@ AllConnsWidget::AllConnsWidget(
     for (const auto& [id, sw] : db->getSwitchTypes()) {
         auto label = new QLabel(sw->type, this);
         auto tableView = new QTableView(this);
-        auto model = new SwitchConnsTableModel(sw, db);
+        auto model = new SwitchConnsTableModel(sw, db, tableView);
+        qDebug() << model->columnCount(QModelIndex());
 
         tableView->setModel(model);
         tableView->resizeColumnsToContents();
