@@ -58,7 +58,7 @@ void ImportWidget::on_bParse_clicked()
     const auto& parser = parsers.at(sw->model->type);
     const auto& text = ui->fArpTable->toPlainText();
     if (text.isEmpty()) return;
-    auto data = parser->parseARP(text); // {port - {macs}}
+    auto data = parser->parseMacTable(text); // {port - {macs}}
     QList<QStringView> allMacs;
     auto uplinkPorts = db->getUplinkPorts(sw);
     for (auto it = data.cbegin();

@@ -42,7 +42,7 @@ protected:
     [[nodiscard]] virtual string normalizeMAC(stringView mac) const = 0;
 public:
     AbstractSwitchDriver(QString self) : self(std::move(self)) {};
-    [[nodiscard]] virtual Port2Mac parseARP(const string& data) const = 0;
+    [[nodiscard]] virtual Port2Mac parseMacTable(const string& data) const = 0;
     const QString self;
     AbstractSwitchDriver() = default;
     ~AbstractSwitchDriver() = default;

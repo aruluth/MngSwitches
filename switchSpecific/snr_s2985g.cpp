@@ -7,7 +7,7 @@
 // 287  f8-f0-82-7d-05-a0           STATIC  System   CPU
 // 1710 00-1a-81-00-6e-17           DYNAMIC Hardware Ethernet1/0/25
 
-SNR_S2985G::Port2Mac SNR_S2985G::parseARP(const string & data) const
+SNR_S2985G::Port2Mac SNR_S2985G::parseMacTable(const string & data) const
 {
     auto res = parseSeparateFields(data, {4, 1}, 2);
     auto ports = res.keys();

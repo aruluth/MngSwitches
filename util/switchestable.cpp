@@ -143,6 +143,7 @@ bool SwitchesTableModel::addSwitch(DBComms::SwitchPtr sw)
 QWidget *SwitchesTableDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     int col = index.column();
+    QWidget* res = nullptr;
     if (col == 2) {
         auto* le = new QLineEdit(parent);
         // le->setInputMask("009.009.009.009;_");
@@ -151,14 +152,15 @@ QWidget *SwitchesTableDelegate::createEditor(QWidget *parent, const QStyleOption
                 QRegularExpression(
                     "^(((?!25?[6-9])[12]\\d|[1-9])?\\d\\.?\\b){4}$"),
                 le));
-        return le;
+        res = le;
     }
     if (col == 0 || col == 3)
-        return new QLineEdit(parent);
+        res = new QLineEdit(parent);
     if (col == 4)
-        return new AddrEditor(db, parent);
-
-    return nullptr;
+        res = new AddrEditor(db, parent);
+    if (res)
+        res->setAutoFillBackground(true);
+    return res;
 }
 
 

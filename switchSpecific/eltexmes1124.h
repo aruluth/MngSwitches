@@ -9,7 +9,7 @@ private:
     string normalizeMAC(stringView sw) const override;
 public:
     EltexMES1124();
-    Port2Mac parseARP(const string& data) const override;
+    Port2Mac parseMacTable(const string& data) const override;
     // QString self = "0";
 };
 

@@ -9,7 +9,7 @@ private:
     string normalizeMAC(stringView mac) const override;
 public:
     SNR_S2985G();
-    Port2Mac parseARP(const string&) const override;
+    Port2Mac parseMacTable(const string&) const override;
     // QString self = "CPU";
 };
 

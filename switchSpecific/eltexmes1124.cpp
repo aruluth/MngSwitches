@@ -6,7 +6,7 @@
 //    1       e4:5a:d4:a7:28:00       0         self
 //   1710     00:1a:81:00:6e:17    gi1/0/1    dynamic
 
-EltexMES1124::Port2Mac EltexMES1124::parseARP(const string& data) const {
+EltexMES1124::Port2Mac EltexMES1124::parseMacTable(const string& data) const {
     return parseSeparateFields(data, {2, 1}, 2);
 }
 
