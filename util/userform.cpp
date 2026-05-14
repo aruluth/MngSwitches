@@ -17,6 +17,8 @@ UserForm::UserForm(DBComms* db, QWidget *parent)
                     ui->lPatronym})
         connect(i, &QLineEdit::textEdited,
                 this, [this]{emit textChanged();});
+
+    setTabOrder({ui->lSurname, ui->lName, ui->lPatronym, ui->lIIN});
 }
 
 UserForm::UserForm(DBComms *db, int uid, QWidget *parent)

@@ -47,6 +47,11 @@ AddUserForm::AddUserForm(DBComms *db, SwitchesListModel *swlm, QWidget *parent)
 
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
+    setTabOrder({fUser,
+                 fHardware,
+                 switchBox,
+                 ui->cPort,
+                 ui->pushButton});
 }
 
 AddUserForm::~AddUserForm()
@@ -75,9 +80,9 @@ void AddUserForm::saveUserInfo() {
     const auto& port = ui->cPort->currentText();
 
     if (!fUser->isValid()
-        && !fHardware->isValid()
-        && sw
-        && !port.isEmpty()) {
+        || !fHardware->isValid()
+        || !sw
+        || !port.isEmpty()) {
         ui->pushButton->setText("mistaek");
         return;
     }

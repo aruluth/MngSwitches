@@ -2,6 +2,7 @@
 #define SWITCHCOMBOBOX_H
 
 #include <QComboBox>
+#include <QIdentityProxyModel>
 #include <QSortFilterProxyModel>
 #include "../dbcomms.h"
 #include "switcheslistmodel.h"
@@ -22,22 +23,19 @@ signals:
     void switchSelected(DBComms::SwitchPtr);
 };
 
-class SwitchListModel : public QSortFilterProxyModel {
+class SortedSwitchesProxyList : public QSortFilterProxyModel {
     Q_OBJECT
 public:
-    SwitchListModel(SwitchesListModel* source,
+    SortedSwitchesProxyList(SwitchesListModel* source,
                     bool usedSelectable,
                     QWidget* parent = nullptr);
 
-    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& ind,
                   int role = Qt::DisplayRole) const override;
 
     Qt::ItemFlags flags(const QModelIndex& ind) const override;
 
     void sortByAddr(const DBComms::PhysAddress& addr);
-    QModelIndex mapToSource(const QModelIndex &proxyIndex) const override;
-    QModelIndex mapFromSource(const QModelIndex &sourceIndex) const override;
 
 private:
     DBComms::PhysAddress filterAddr;

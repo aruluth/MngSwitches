@@ -28,7 +28,7 @@ UserHardwareForm::UserHardwareForm(
     connect(ui->lApartNo, &QLineEdit::textChanged,
             this, [this]{emit textChanged();});
 
-
+    setTabOrder({ui->lUserMAC, lStreet, ui->lHouseNo, ui->lApartNo});
 }
 
 void UserHardwareForm::presetMac(const QString& mac)
