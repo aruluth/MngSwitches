@@ -1,15 +1,7 @@
 #include "adduserform.h"
 #include "ui_adduserform.h"
 
-#include <QCompleter>
-#include <QKeyEvent>
-#include <QLineEdit>
-#include <QSqlQuery>
 #include <QStandardItemModel>
-#include <QStringTokenizer>
-
-#include <QDebug>
-#include <QObject>
 
 #include "util/userform.h"
 #include "util/userhardwareform.h"

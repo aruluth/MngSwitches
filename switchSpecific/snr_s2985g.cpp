@@ -29,3 +29,17 @@ SNR_S2985G::string SNR_S2985G::normalizeMAC(stringView mac) const {
 }
 
 SNR_S2985G::SNR_S2985G() : AbstractSwitchDriver("CPU") {}
+
+
+// console> enable
+// console# configure
+// console(config)# interface ethernet 1/0/1-24
+// console(config - if)# no description
+// console(config - if)# exit
+// console(config)# interface ethernet 1/0/1
+// console(config - if)# description Wawawawa
+// console(config - if)# exit
+// console(config)# exit
+// console# write
+// console# disable
+// 

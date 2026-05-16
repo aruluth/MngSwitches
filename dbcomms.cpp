@@ -158,9 +158,6 @@ void DBComms::addConnections(SwitchPtr sw, QVariantList ports, QVariantList macs
     query.addBindValue(ports);
     query.addBindValue(descs);
     query.execBatch();
-    qDebug() << query.numRowsAffected();
-    qDebug() << query.lastQuery();
-    qDebug() << query.lastError();
 }
 
 void DBComms::dropConnectionsFromSwitch(SwitchPtr sw)

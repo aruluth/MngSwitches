@@ -15,3 +15,16 @@ EltexMES1124::string EltexMES1124::normalizeMAC(stringView mac) const {
 }
 
 EltexMES1124::EltexMES1124() : AbstractSwitchDriver("0") {}
+
+// console> enable
+// console# configure
+// console(config)# interface range fastethernet 1/0/1-24
+// console(config - if)# no description
+// console(config - if)# exit
+// console(config)# interface fastethernet 1/0/1
+// console(config - if)# description Wawawawa
+// console(config - if)# exit
+// console(config)# exit
+// console# write
+// console# disable
+// 

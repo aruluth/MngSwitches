@@ -6,8 +6,7 @@
 #include "util/userform.h"
 #include "util/userhardwareform.h"
 
-#include <QComboBox>
-#include <QSqlDatabase>
+// #include <QComboBox>
 #include <QWidget>
 
 namespace Ui {

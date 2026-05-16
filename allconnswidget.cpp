@@ -2,7 +2,6 @@
 
 #include <QPushButton>
 #include <QTableView>
-#include <QVBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QMenu>
@@ -24,7 +23,6 @@ AllConnsWidget::AllConnsWidget(
         auto label = new QLabel(sw->type, this);
         auto tableView = new QTableView(this);
         auto model = new SwitchConnsTableModel(sw, db, tableView);
-        qDebug() << model->columnCount(QModelIndex());
 
         tableView->setModel(model);
         tableView->resizeColumnsToContents();

@@ -65,6 +65,8 @@ MainWindow::MainWindow(QWidget *parent)
             &AllConnsWidget::switchDoubleClicked,
             this,
             &MainWindow::handleSwitchDoubleClick);
+
+    setTabOrder({ bUsers, bAddUser, bSwitchConnections, bImport, bSwitches, stackedWidget });
 }
 
 MainWindow::~MainWindow()

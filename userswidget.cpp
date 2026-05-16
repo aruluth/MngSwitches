@@ -44,6 +44,8 @@ UsersWidget::UsersWidget(DBComms* db,
             this, &UsersWidget::updateFilters);
     connect(uhform, &UserHardwareForm::textChanged,
             this, &UsersWidget::updateFilters);
+    connect(switchSelect, &QComboBox::currentIndexChanged,
+            this, &UsersWidget::updateFilters);
 }
 
 UsersWidget::~UsersWidget()
@@ -88,6 +90,6 @@ void UsersWidget::clear()
 {
     model->clear();
     userform->clear();
-    switchSelect->setCurrentIndex(0);
+    switchSelect->setCurrentIndex(-1);
     uhform->clear();
 }
