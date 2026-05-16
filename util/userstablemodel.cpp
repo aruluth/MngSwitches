@@ -55,9 +55,8 @@ QVariant UsersTableModel::data(const QModelIndex & ind, int role) const
     case 4:
         if (sw)
             return sw->title;
-
-    default: return {};
     }
+    return {};
 }
 
 QVariant UsersTableModel::headerData(int section, Qt::Orientation orientation, int role) const

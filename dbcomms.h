@@ -128,6 +128,8 @@ public:
     void removeUserHw(UserHW);
     void removeUser(User);
     QList<SwitchPtr> getAllSwitches();
+
+    QMap<QString, QString> getDescriptions(SwitchPtr sw);
 private:
 
     void updateSwitches();

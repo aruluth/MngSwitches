@@ -109,6 +109,24 @@ void DBComms::removeUser(User u)
     query.exec();
 }
 
+QMap<QString, QString> DBComms::getDescriptions(SwitchPtr sw)
+{
+    QSqlQuery query(db);
+    query.prepare("select PortDesc, Description "
+                  "from AllSwitchesPorts "
+                  "where MACaddr == ? "
+                  "and UserID not null;");
+    query.bindValue(0, sw->mac);
+    query.exec();
+
+    QMap<QString, QString> res;
+    while (query.next())
+        res[query.value("PortDesc").toString()] =
+            query.value("Description").toString();
+
+    return res;
+}
+
 QList<DBComms::SwitchPtr> DBComms::getAllSwitches()
 {
     QList<SwitchPtr> result;

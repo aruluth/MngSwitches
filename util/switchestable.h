@@ -16,6 +16,7 @@ public:
                   QWidget* parent);
     
     void scrollToSwitch(DBComms::SwitchPtr);
+    DBComms::SwitchPtr getSelected();
 
 public slots:
     void addSwitch(DBComms::SwitchPtr);

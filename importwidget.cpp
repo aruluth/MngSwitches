@@ -16,11 +16,10 @@ ImportWidget::ImportWidget(DBComms* db,
     , db(db)
 {
     ui->setupUi(this);
+    newUserDialog = new AddNewUserDialog(db, this);
 
     auto eltex = std::make_unique<EltexMES1124>();
     auto snr = std::make_unique<SNR_S2985G>();
-
-    newUserDialog = new AddNewUserDialog(db, this);
 
     parsers.insert({"Eltex MES1124", std::move(eltex)});
     parsers.insert({"SNR-S2985G-24T-POE-E", std::move(snr)});
@@ -42,11 +41,8 @@ void ImportWidget::on_bParse_clicked()
 
     auto sw = switchesBox->currentSwitch();
     if (!sw) {
-        QMessageBox(tr("Switch not selected"),
-                    tr("Select the switch, bitte schoen"),
-                    QMessageBox::Warning,
-                    QMessageBox::Button::Ok,
-                    0, 0, this).exec();
+        QMessageBox::warning(this, tr("Switch not selected"),
+                    tr("Select the switch, bitte schoen"));
         return;
     }
 
@@ -222,6 +218,6 @@ void ImportWidget::on_bImport_clicked()
         std::move(macs),
         std::move(descs));
 
-    emit update();
+    // emit update();
 }
 

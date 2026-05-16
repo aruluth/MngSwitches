@@ -30,6 +30,26 @@ SNR_S2985G::string SNR_S2985G::normalizeMAC(stringView mac) const {
 
 SNR_S2985G::SNR_S2985G() : AbstractSwitchDriver("CPU") {}
 
+AbstractSwitchDriver::string SNR_S2985G::createDescUpdateScript(const QMap<string, string> &data, bool clearOld) const
+{
+    QStringList sl;
+    sl << "enable" << "configure";
+    if (clearOld)
+        sl << "interface ethernet 1/0/1-24"
+           << "no description"
+           << "exit";
+    for (auto i = data.begin(); i != data.end(); i++) {
+        auto port = i.key(); port.slice(2);
+        auto desc = i.value(); desc.truncate(80);
+        auto interfaceCmd = QString("interface ethernet %0").arg(port);
+        auto setDesc = QString("description %0").arg(desc);
+        sl << interfaceCmd << setDesc << "exit";
+    }
+    sl << "exit" << "write" << "disable";
+
+    return sl.join("\n");
+}
+
 
 // console> enable
 // console# configure

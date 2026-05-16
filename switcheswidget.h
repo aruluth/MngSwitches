@@ -23,6 +23,9 @@ private:
     Ui::SwitchesForm *ui;
     DBComms* db;
     SwitchesTable* table;
+
+private slots:
+    void exportClicked();
 };
 
 #endif // SWITCHESWIDGET_H

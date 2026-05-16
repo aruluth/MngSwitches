@@ -39,11 +39,17 @@ protected:
     // the ones provided may be all lowercase
     // or have - instead of : as separators
     [[nodiscard]] virtual string normalizeMAC(stringView mac) const = 0;
+
+    AbstractSwitchDriver(QString self) : self(self) {};
+
 public:
-    AbstractSwitchDriver(QString self) : self(std::move(self)) {};
-    [[nodiscard]] virtual Port2Mac parseMacTable(const string& data) const = 0;
+    [[nodiscard]] virtual Port2Mac parseMacTable(
+        const string& data) const = 0;
+    [[nodiscard]] virtual string createDescUpdateScript(
+        const QMap<string, string>& data,
+        bool clearOld) const = 0;
     const QString self;
-    AbstractSwitchDriver() = default;
+
     ~AbstractSwitchDriver() = default;
 };
 

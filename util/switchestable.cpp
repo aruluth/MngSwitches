@@ -27,6 +27,17 @@ void SwitchesTable::scrollToSwitch(DBComms::SwitchPtr sw)
     selectRow(ind.row());
 }
 
+DBComms::SwitchPtr SwitchesTable::getSelected()
+{
+    auto selMod = selectionModel();
+    if (!selMod->hasSelection())
+        return {};
+    auto selRows = selMod->selectedRows();
+    auto ind = selRows.front();
+    auto sw = ind.data(Qt::UserRole).value<DBComms::SwitchPtr>();
+    return sw;
+}
+
 void SwitchesTable::addSwitch(DBComms::SwitchPtr sw)
 {
     auto* md = qobject_cast<WIPSwitchesTableModel*>(model());

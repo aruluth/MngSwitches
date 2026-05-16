@@ -10,7 +10,7 @@ private:
 public:
     SNR_S2985G();
     Port2Mac parseMacTable(const string&) const override;
-    // QString self = "CPU";
+    string createDescUpdateScript(const QMap<string, string> &data, bool clearOld) const override;
 };
 
 #endif // SNR_S2985G_H

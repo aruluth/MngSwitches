@@ -10,7 +10,9 @@ private:
 public:
     EltexMES1124();
     Port2Mac parseMacTable(const string& data) const override;
-    // QString self = "0";
+    string createDescUpdateScript(
+        const QMap<string, string> &data,
+        bool clearOld) const override;
 };
 
 #endif // ELTEXMES1124_H

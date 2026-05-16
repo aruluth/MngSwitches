@@ -1,7 +1,8 @@
 #include "switcheswidget.h"
-#include "ui_switchesform.h"
+#include "ui_switcheswidget.h"
 
 #include "util/addswitchdialog.h"
+#include "util/exportdescdialog.h"
 
 SwitchesWidget::SwitchesWidget(DBComms* db,
                                SwitchesListModel* swlm,
@@ -13,15 +14,18 @@ SwitchesWidget::SwitchesWidget(DBComms* db,
     ui->setupUi(this);
     table = new SwitchesTable(db, swlm, this);
     ui->verticalLayout->addWidget(table);
-    ui->pushButton->setEnabled(false);
+    ui->bAddModel->setEnabled(false);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
 
-    connect(ui->pushButton_2, &QPushButton::clicked, this, [=, this]{
+    connect(ui->bAddSwitch, &QPushButton::clicked, this, [=, this]{
         auto* a = new AddSwitchDialog(db, this);
         connect(a, &AddSwitchDialog::sendSwitch,
                 table, &SwitchesTable::addSwitch);
         a->open();
     });
+
+    connect(ui->bExport, &QPushButton::clicked,
+            this, &SwitchesWidget::exportClicked);
 }
 
 SwitchesWidget::~SwitchesWidget()
@@ -32,4 +36,12 @@ SwitchesWidget::~SwitchesWidget()
 void SwitchesWidget::selectSwitch(DBComms::SwitchPtr sw)
 {
     table->scrollToSwitch(sw);
+}
+
+void SwitchesWidget::exportClicked()
+{
+    auto sw = table->getSelected();
+    if (!sw) return;
+    auto* dialog = new ExportDescDialog(db, sw, this);
+    dialog->show();
 }

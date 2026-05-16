@@ -82,7 +82,7 @@ int SwitchConnsTableModel::getPortStatus(const QModelIndex& ind) const
     auto [swID, port] = getSwitchPort(ind);
     if (portStatuses.contains(swID) &&
         portStatuses[swID].contains(port))
-        return portStatuses[swID][port];
+        return portStatuses[swID].value(port);
     return 0;
 }
 

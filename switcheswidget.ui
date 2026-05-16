@@ -17,16 +17,23 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="QPushButton" name="pushButton_2">
+      <widget class="QPushButton" name="bAddSwitch">
        <property name="text">
         <string>Add switch</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="pushButton">
+      <widget class="QPushButton" name="bAddModel">
        <property name="text">
         <string>Add model</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="bExport">
+       <property name="text">
+        <string>Export descriptions</string>
        </property>
       </widget>
      </item>
