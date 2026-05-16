@@ -6,9 +6,6 @@
 #include "util/addnewuserdialog.h"
 #include <QString>
 #include <QButtonGroup>
-#include <QCompleter>
-#include <QRadioButton>
-#include <QPushButton>
 #include <QMessageBox>
 
 ImportWidget::ImportWidget(DBComms* db,

@@ -1,10 +1,7 @@
 #include "mainwindow.h"
 
 #include <QApplication>
-#include <QFile>
 #include <QLocale>
-#include <QSqlDatabase>
-#include <QSqlDriver>
 #include <QTranslator>
 
 int main(int argc, char *argv[])

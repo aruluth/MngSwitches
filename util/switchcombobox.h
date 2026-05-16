@@ -2,7 +2,6 @@
 #define SWITCHCOMBOBOX_H
 
 #include <QComboBox>
-#include <QIdentityProxyModel>
 #include <QSortFilterProxyModel>
 #include "../dbcomms.h"
 #include "switcheslistmodel.h"

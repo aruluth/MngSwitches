@@ -5,11 +5,14 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 
-SwitchesTable::SwitchesTable(DBComms *db, QWidget *parent)
+SwitchesTable::SwitchesTable(DBComms *db,
+                             SwitchesListModel* swlm,
+                             QWidget *parent)
     : db(db)
     , QTableView(parent)
 {
-    setModel(new SwitchesTableModel(db, this));
+    setModel(new WIPSwitchesTableModel(db, swlm, this));
+    // setModel(new SwitchesTableModel(db, this));
     resizeRowsToContents();
     resizeColumnsToContents();
     setSelectionBehavior(SelectRows);
@@ -18,7 +21,7 @@ SwitchesTable::SwitchesTable(DBComms *db, QWidget *parent)
 
 void SwitchesTable::scrollToSwitch(DBComms::SwitchPtr sw)
 {
-    auto* md = qobject_cast<SwitchesTableModel*>(model());
+    auto* md = qobject_cast<WIPSwitchesTableModel*>(model());
     auto ind = md->indexOfSwitch(sw);
     scrollTo(ind);
     selectRow(ind.row());
@@ -26,119 +29,9 @@ void SwitchesTable::scrollToSwitch(DBComms::SwitchPtr sw)
 
 void SwitchesTable::addSwitch(DBComms::SwitchPtr sw)
 {
-    auto* md = qobject_cast<SwitchesTableModel*>(model());
+    auto* md = qobject_cast<WIPSwitchesTableModel*>(model());
     md->addSwitch(sw);
 }
-
-
-SwitchesTableModel::SwitchesTableModel(DBComms *db, QWidget *parent)
-    : db(db)
-    , QAbstractTableModel(parent) {}
-
-QModelIndex SwitchesTableModel::indexOfSwitch(DBComms::SwitchPtr sw) const
-{
-    const auto& switches = db->getSwitches();
-    auto it = std::find(switches.begin(),
-                        switches.end(),
-                        sw);
-    return index(std::distance(switches.begin(), it), 0);
-}
-
-int SwitchesTableModel::rowCount(const QModelIndex &parent) const
-{
-    return db->getSwitches().size();
-}
-
-// title (used/cap) - model - addr mac \n ip - desc - addr
-int SwitchesTableModel::columnCount(const QModelIndex &parent) const
-{
-    return 5;
-}
-
-QVariant SwitchesTableModel::data(const QModelIndex &index, int role) const
-{
-    auto row = index.row(), col = index.column();
-    auto sw  = db->getSwitches()[row];
-
-    if (role != Qt::DisplayRole) return {};
-
-    switch (col) {
-    case 0:
-        return tr("%1 (%2/%3)").arg(sw->title)
-                               .arg(sw->used)
-                               .arg(sw->model->capacity);
-    case 1:
-        return sw->model->type;
-    case 2:
-        return QString("%1\n%2").arg(sw->mac, sw->ip);
-    case 3:
-        return sw->description;
-    case 4:
-        return QString("%1 %2").arg(sw->address.street,
-                                    sw->address.buildingID);
-    default:
-        return {};
-    }
-}
-
-Qt::ItemFlags SwitchesTableModel::flags(const QModelIndex &index) const
-{
-    return QAbstractTableModel::flags(index) | Qt::ItemIsEditable;
-}
-
-
-QVariant SwitchesTableModel::headerData(int section, Qt::Orientation orientation, int role) const
-{
-    if (orientation == Qt::Vertical) return {};
-    if (role != Qt::DisplayRole) return {};
-
-    switch (section) {
-    case 0:
-        return tr("Title (usage)");
-    case 1:
-        return tr("Model");
-    case 2:
-        return tr("IP&MAC addrs");
-    case 3:
-        return tr("Description");
-    case 4:
-        return tr("Location");
-    default:
-        return {};
-    }
-}
-
-bool SwitchesTableModel::setData(const QModelIndex &index, const QVariant &value, int role)
-{
-    auto existingSwitch = db->getSwitches()[index.row()];
-    auto newSwitch = value.value<DBComms::SwitchPtr>();
-    if (existingSwitch->address.street == newSwitch->address.street &&
-        existingSwitch->address.buildingID == newSwitch->address.buildingID &&
-        existingSwitch->description == newSwitch->description &&
-        existingSwitch->ip == newSwitch->ip &&
-        existingSwitch->title == newSwitch->title)
-        return false;
-
-    if (db->updateSwitch(existingSwitch, newSwitch)){
-        emit dataChanged(index, index);
-        return true;
-    }
-    return false;
-}
-
-bool SwitchesTableModel::addSwitch(DBComms::SwitchPtr sw)
-{
-    auto ind = db->getSwitches().size();
-    auto pr = index(0, 0);
-    beginInsertRows(pr, ind, ind);
-
-    auto f = db->installSwitch(sw);
-    endInsertRows();
-    emit dataChanged(index(0, 0), index(ind+1, 4));
-
-    return f;
-}
-
 
 QWidget *SwitchesTableDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
@@ -183,7 +76,7 @@ void SwitchesTableDelegate::setModelData(QWidget *editor,
                                          QAbstractItemModel *model,
                                          const QModelIndex &index) const
 {
-    auto* md = qobject_cast<SwitchesTableModel*>(model);
+    auto* md = qobject_cast<WIPSwitchesTableModel*>(model);
     auto old = db->getSwitches()[index.row()];
     DBComms::SwitchPtr sw  = std::make_shared<DBComms::SwitchInfo>(*old);
     int col  = index.column();

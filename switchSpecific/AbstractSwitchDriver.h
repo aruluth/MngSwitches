@@ -2,7 +2,6 @@
 #define ABSTRACTSWITCHDRIVER_H
 #include <QStringView>
 #include <QMap>
-#include <utility>
 
 class AbstractSwitchDriver {
 protected:

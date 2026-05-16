@@ -18,6 +18,7 @@ AddrEditor::AddrEditor(DBComms* db, QWidget *parent)
     l->addWidget(street);
     l->addWidget(building);
     setLayout(l);
+    setTabOrder(street, building);
 }
 
 void AddrEditor::setAddr(const DBComms::PhysAddress& addr)

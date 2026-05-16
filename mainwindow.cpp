@@ -4,9 +4,8 @@
 #include "importwidget.h"
 #include "userswidget.h"
 #include <QLayout>
-#include <QStackedWidget>
-#include <QStackedLayout>
 #include <QFileDialog>
+#include <QSqlDatabase>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -41,7 +40,7 @@ MainWindow::MainWindow(QWidget *parent)
     wAddUser = new AddUserForm(db, switches, this);
     wAllConnections = new AllConnsWidget(db, switches, this);
     wImport = new ImportWidget(db, switches, this);
-    wSwitches = new SwitchesWidget(db, this);
+    wSwitches = new SwitchesWidget(db, switches, this);
 
     stackedWidget->addWidget(wUsers);
     stackedWidget->addWidget(wAllConnections);

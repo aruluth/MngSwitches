@@ -102,7 +102,7 @@ public:
     bool connectUserToComm(const QString& uhwMAC, const QString& swID, const QString& port);
     // const QString addrToString(const PhysAddress&);
 
-    const std::map<int, DBComms::ModelPtr>& getSwitchTypes() const ;
+    const std::vector<ModelPtr> &getSwitchTypes() const ;
 
 
     std::map<QString, std::map<QString, int>>
@@ -138,11 +138,11 @@ private:
     [[nodiscard]] QStringList queryList(const QString& q, QVariantList args) const;
 
     std::vector<SwitchPtr> switches;
-    std::map<int, ModelPtr> models;
+    std::vector<ModelPtr> models;
     int addAddress(const PhysAddress&) const;
 
     template <typename T>
-    std::optional<DBComms::User> findUserBy(QString field, T val) {
+    std::optional<DBComms::User> findUserBy(const QString& field, T val) {
         QSqlQuery query;
         query.prepare("select * from Users where " + field + " == ?;");
         query.bindValue(0, val);

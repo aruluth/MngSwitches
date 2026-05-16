@@ -2,7 +2,7 @@
 #define USERFORM_H
 
 #include <QLineEdit>
-#include <QWidget>
+// #include <QWidget>
 #include "../dbcomms.h"
 
 namespace Ui {

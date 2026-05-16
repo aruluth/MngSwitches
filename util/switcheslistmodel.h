@@ -2,8 +2,6 @@
 #define SWITCHESLISTMODEL_H
 
 #include <QAbstractListModel>
-#include <QObject>
-#include <QWidget>
 #include "../dbcomms.h"
 
 class SwitchesListModel : public QAbstractListModel
@@ -27,6 +25,7 @@ public:
     bool addRow(DBComms::SwitchPtr sw);
     bool removeRows(int row, int count, const QModelIndex &parent) override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
+
 };
 
 #endif // SWITCHESLISTMODEL_H

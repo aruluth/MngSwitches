@@ -5,8 +5,7 @@ SwitchModelListModel::SwitchModelListModel(DBComms *db, QObject *parent)
     , db(db)
     , types()
 {
-    for (auto [i, m] : db->getSwitchTypes())
-        types.push_back(m);
+    types = db->getSwitchTypes();
 }
 
 int SwitchModelListModel::rowCount(const QModelIndex &parent) const

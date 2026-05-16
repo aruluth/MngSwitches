@@ -56,7 +56,9 @@ bool SwitchesListModel::setData(const QModelIndex &index, const QVariant &value,
 bool SwitchesListModel::addRow(DBComms::SwitchPtr sw)
 {
     if (db->installSwitch(sw)) {
+        beginInsertRows({}, rowCount({}), rowCount({}));
         switches.push_back(sw);
+        endInsertRows();
         return true;
     }
     return false;

@@ -17,6 +17,14 @@ AddSwitchDialog::AddSwitchDialog(DBComms *db, QWidget *parent)
             QRegularExpression(
                 "^(((?!25?[6-9])[12]\\d|[1-9])?\\d\\.?\\b){4}$"),
             ui->lIp));
+    setTabOrder({modComboBox,
+                 ui->lTitle,
+                 ui->lDesc,
+                 ui->lSerial,
+                 ui->lMac,
+                 ui->lIp,
+                 addrEditor,
+                 ui->buttonBox});
 }
 
 AddSwitchDialog::~AddSwitchDialog()

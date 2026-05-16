@@ -12,9 +12,7 @@
 #include <QMainWindow>
 #include <QStackedWidget>
 #include <QAction>
-#include <QListWidget>
 #include <QPushButton>
-#include <QSqlDatabase>
 
 // анализ автоматизируемого бизнес-процесса
 // нумерация начинаетс я после введения
@@ -46,7 +44,6 @@ private:
     QHBoxLayout *horizontalLayout;
     QAction *aAddUser;
     QAction *aConnections;
-    QListWidget *listWidget;
     QPushButton *bAddUser;
     QPushButton *bSwitchConnections;
     AddUserForm *wAddUser;

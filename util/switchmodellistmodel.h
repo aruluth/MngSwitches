@@ -2,7 +2,7 @@
 #define SWITCHMODELLISTMODEL_H
 
 #include <QAbstractItemModel>
-#include <QObject>
+// #include <QObject>
 #include "../dbcomms.h"
 
 class SwitchModelListModel : public QAbstractListModel

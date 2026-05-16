@@ -15,7 +15,7 @@ class SwitchesWidget : public QWidget
     Q_OBJECT
 
 public:
-    explicit SwitchesWidget(DBComms* db, QWidget *parent = nullptr);
+    explicit SwitchesWidget(DBComms* db, SwitchesListModel *swlm, QWidget *parent = nullptr);
     ~SwitchesWidget();
     void selectSwitch(DBComms::SwitchPtr);
 

@@ -213,7 +213,13 @@ void DBComms::updateSwitches() {
 
 void DBComms::updateSModels()
 {
-    std::map<int, ModelPtr> res;
+    QSqlQuery maxIdQuery(db);
+    maxIdQuery.prepare("select max(ID) as maxId from SwitchModel; ");
+    maxIdQuery.exec();
+    maxIdQuery.next();
+    auto maxId = maxIdQuery.value("maxId").toInt();
+
+    std::vector<ModelPtr> res(maxId + 1, std::make_shared<SwitchModel>());
     QSqlQuery queryModels(db);
     queryModels.prepare("select * from SwitchModel; ");
     queryModels.exec();
@@ -303,7 +309,7 @@ bool DBComms::updateSwitch(SwitchPtr oldSw, SwitchPtr newSw)
 {
     int addrId = addAddress(newSw->address);
     QSqlQuery query(db);
-    query.prepare("insert or update InstalledSwitch "
+    query.prepare("update InstalledSwitch "
                   "  set Title = ?, "
                   "      IPaddr = ?, "
                   "      AddrIndex = ?, "
@@ -316,14 +322,6 @@ bool DBComms::updateSwitch(SwitchPtr oldSw, SwitchPtr newSw)
     query.bindValue(4, newSw->mac);
 
     query.exec();
-    // qDebug() << query.lastError();
-    // qDebug() << query.numRowsAffected();
-    // qDebug() << query.next();
-    oldSw->address = newSw->address;
-    oldSw->description = newSw->description;
-    oldSw->title = newSw->title;
-    oldSw->ip = newSw->ip;
-
     return query.numRowsAffected() > 0;
 }
 
@@ -430,7 +428,7 @@ bool DBComms::connectUserToComm(
     return ins.numRowsAffected() > 0;
 }
 
-const std::map<int, DBComms::ModelPtr> &DBComms::getSwitchTypes() const {
+const std::vector<DBComms::ModelPtr> &DBComms::getSwitchTypes() const {
     // std::set<QString> res;
     // for (const auto& s : switches)
     //     res.insert(s.model);

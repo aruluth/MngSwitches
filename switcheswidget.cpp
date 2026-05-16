@@ -1,19 +1,20 @@
 #include "switcheswidget.h"
 #include "ui_switchesform.h"
 
-#include <QSqlRelationalTableModel>
-
 #include "util/addswitchdialog.h"
 
-SwitchesWidget::SwitchesWidget(DBComms* db, QWidget *parent)
+SwitchesWidget::SwitchesWidget(DBComms* db,
+                               SwitchesListModel* swlm,
+                               QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::SwitchesForm)
     , db(db)
 {
     ui->setupUi(this);
-    table = new SwitchesTable(db, this);
+    table = new SwitchesTable(db, swlm, this);
     ui->verticalLayout->addWidget(table);
     ui->pushButton->setEnabled(false);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
 
     connect(ui->pushButton_2, &QPushButton::clicked, this, [=, this]{
         auto* a = new AddSwitchDialog(db, this);
