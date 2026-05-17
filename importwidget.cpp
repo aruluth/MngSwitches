@@ -26,6 +26,7 @@ ImportWidget::ImportWidget(DBComms* db,
 
     switchesBox = new SwitchComboBox(swlm, true, this);
     ui->gridLayout->addWidget(switchesBox, 0, 1);
+    ui->tParsedInfo->resizeColumnsToContents();
 }
 
 ImportWidget::~ImportWidget()

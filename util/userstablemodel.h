@@ -54,6 +54,7 @@ private:
                    bool fullMatch = false,
                    bool caseSensitive = true);
     QStringList filters, args;
+    void addAddrFilter(const DBComms::PhysAddress &);
 };
 
 #endif // USERSTABLEMODEL_H

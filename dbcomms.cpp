@@ -50,7 +50,7 @@ int DBComms::addAddress(const PhysAddress & addr) const {
     QSqlQuery selBId(db);
     selBId.prepare(
         "select rowid from Buildings"
-        " where Street == ? and HouseNo == ?;");
+        " where Street = ? and HouseNo = ?;");
     selBId.bindValue(0, addr.street);
     selBId.bindValue(1, addr.buildingID);
     selBId.exec();
@@ -60,13 +60,13 @@ int DBComms::addAddress(const PhysAddress & addr) const {
 
 QStringList DBComms::getUplinkPorts(ModelPtr model) const {
     return queryList("select PortDesc from SwitchPorts "
-                     "where ID == ? and IsUplink == 1;",
+                     "where ID = ? and IsUplink = 1;",
                      {model->id});
 }
 
 QStringList DBComms::getUplinkPorts(SwitchPtr sw) const {
     return queryList("select PortDesc from SwitchPorts "
-                     "where ID == ? and IsUplink == 1;",
+                     "where ID = ? and IsUplink = 1;",
                      {sw->model->id});
 }
 
@@ -76,7 +76,7 @@ void DBComms::disconnectFromSwitchPort(SwitchPtr sw, const QString &port)
     // QSqlQuery query(db);
     // query.prepare("delete from Connections where (SwitchMAC, Port) in "
     //               "(select SwitchMAC, PortRow from UsersAndConnsFullInfo "
-    //               "where PortDesc == ? and Title == ?);");
+    //               "where PortDesc = ? and Title = ?);");
     // query.bindValue(0, port);
     // query.bindValue(1, sw->title);
     // query.exec();
@@ -87,7 +87,7 @@ void DBComms::disconnectFromSwitchPort(const QString& sw, const QString &port)
     QSqlQuery query(db);
     query.prepare("delete from Connections where (SwitchMAC, Port) in "
                   "(select SwitchMAC, PortRow from UsersAndConnsFullInfo "
-                  "where PortDesc == ? and Title == ?);");
+                  "where PortDesc = ? and Title = ?);");
     query.bindValue(0, port);
     query.bindValue(1, sw);
     query.exec();
@@ -96,7 +96,7 @@ void DBComms::disconnectFromSwitchPort(const QString& sw, const QString &port)
 void DBComms::removeUserHw(UserHW hw)
 {
     QSqlQuery query(db);
-    query.prepare("delete from UserHardware where MACaddr == ?;");
+    query.prepare("delete from UserHardware where MACaddr = ?;");
     query.bindValue(0, hw.mac);
     query.exec();
 }
@@ -104,7 +104,7 @@ void DBComms::removeUserHw(UserHW hw)
 void DBComms::removeUser(User u)
 {
     QSqlQuery query(db);
-    query.prepare("delete from Users where IIN == ?;");
+    query.prepare("delete from Users where IIN = ?;");
     query.bindValue(0, u.iin);
     query.exec();
 }
@@ -114,7 +114,7 @@ QMap<QString, QString> DBComms::getDescriptions(SwitchPtr sw)
     QSqlQuery query(db);
     query.prepare("select PortDesc, Description "
                   "from AllSwitchesPorts "
-                  "where MACaddr == ? "
+                  "where MACaddr = ? "
                   "and UserID not null;");
     query.bindValue(0, sw->mac);
     query.exec();
@@ -161,11 +161,11 @@ void DBComms::addConnections(SwitchPtr sw, QVariantList ports, QVariantList macs
     QSqlQuery query(db);
     query.prepare("with PortRows as "
                   "  (select sp.row, sp.PortDesc from SwitchPorts sp "
-                  "   where ID == (select ID from InstalledSwitch where MACaddr == ?))"
+                  "   where ID = (select ID from InstalledSwitch where MACaddr = ?))"
                   "insert into Connections values ("
                   "?, "
                   "?, "
-                  "(select row from PortRows where PortDesc == ?), "
+                  "(select row from PortRows where PortDesc = ?), "
                   "?);");
     QVariantList swmacs;
     for (int i = 0; i < ports.size(); i++)
@@ -182,7 +182,7 @@ void DBComms::dropConnectionsFromSwitch(SwitchPtr sw)
 {
     QSqlQuery query(db);
     query.prepare("delete from Connections "
-                  "where SwitchMAC == ?;");
+                  "where SwitchMAC = ?;");
     query.bindValue(0, sw->mac);
     query.exec();
 }
@@ -192,7 +192,7 @@ QStringList DBComms::getStreetList() const {
 }
 
 QStringList DBComms::getBuildingsForStreet(const QString& street) const {
-    return queryList("select HouseNo from Buildings where Street == ?;", {street});
+    return queryList("select HouseNo from Buildings where Street = ?;", {street});
 }
 
 void DBComms::updateSwitches() {
@@ -267,7 +267,7 @@ std::vector<std::pair<QString, int>> DBComms::getPortsForSwitch(DBComms::SwitchP
         "IsBroken, "
         "IsUplink "
         "from AllSwitchesPorts "
-        "where Title == ? "
+        "where Title = ? "
         "order by row; ");
     query.bindValue(0, sw->title);
     query.exec();
@@ -298,7 +298,7 @@ int DBComms::addUser(const User& user) {
 
     QSqlQuery isAddedAlready(db);
     isAddedAlready.prepare(
-        "select ID from Users where IIN == ?;");
+        "select ID from Users where IIN = ?;");
     isAddedAlready.bindValue(0, user.iin);
     isAddedAlready.exec();
     isAddedAlready.next();
@@ -372,7 +372,7 @@ DBComms::UserHW DBComms::getUserHwOnSwitchPort(const QString& sw, const QString&
     query.prepare("select * from UserInfoAndHardware "
                   "where MACaddr in ( "
                   "  select UserHwMAC from AllSwitchesPorts "
-                  "  where PortDesc == ? and Title == ?);");
+                  "  where PortDesc = ? and Title = ?);");
     query.bindValue(0, portDesc);
     query.bindValue(1, sw);
     query.exec();
@@ -406,8 +406,8 @@ bool DBComms::connectUserToComm(
     QSqlQuery createDesc(db);
     createDesc.prepare(
         "select concat('room ', h.RoomNo, ' ', u.Name, ' ', u.Surname) "
-        "from UserHardware h join Users u on h.User == u.ID "
-        "where h.MACaddr == ?;");
+        "from UserHardware h join Users u on h.User = u.ID "
+        "where h.MACaddr = ?;");
     createDesc.bindValue(0, uhwMAC);
     createDesc.exec();
     createDesc.next();
@@ -415,7 +415,7 @@ bool DBComms::connectUserToComm(
     QSqlQuery getSwMac(db);
     getSwMac.prepare(
         "select MACaddr from InstalledSwitch "
-        "where Title == ?;");
+        "where Title = ?;");
     getSwMac.bindValue(0, swID);
     getSwMac.exec();
     getSwMac.next();
@@ -423,9 +423,9 @@ bool DBComms::connectUserToComm(
     QSqlQuery getPortRowid(db);
     getPortRowid.prepare(
         "select p.row from SwitchPorts p "
-        "where p.PortDesc == ? and "
-        "p.ID == (select ins.ID from InstalledSwitch ins "
-        "   where ins.Title == ?);");
+        "where p.PortDesc = ? and "
+        "p.ID = (select ins.ID from InstalledSwitch ins "
+        "   where ins.Title = ?);");
     getPortRowid.bindValue(0, port);
     getPortRowid.bindValue(1, swID);
     getPortRowid.exec();
@@ -461,12 +461,12 @@ std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(
         "select ins.Title, "
         "       uh.\"User\", "
         "       (select PortDesc from SwitchPorts "
-        "        where row==c.Port) as Port "
+        "        where row=c.Port) as Port "
         "from Connections c  "
-        "   join UserHardware uh on c.UserHwMAC == uh.MACaddr  "
-        "   join InstalledSwitch ins on c.SwitchMAC == ins.MACaddr "
-        "where ins.ID == (select sm.ID from SwitchModel sm "
-        "                 where sm.Type == ?); ");
+        "   join UserHardware uh on c.UserHwMAC = uh.MACaddr  "
+        "   join InstalledSwitch ins on c.SwitchMAC = ins.MACaddr "
+        "where ins.ID = (select sm.ID from SwitchModel sm "
+        "                 where sm.Type = ?); ");
     query.bindValue(0, model->type);
     query.exec();
     std::map<QString, std::map<QString, int>> res;
@@ -482,7 +482,7 @@ std::map<QString, std::map<QString, int>> DBComms::getSwitchConnectionsOfType(
 QStringList DBComms::getSwitchModelPorts(ModelPtr model) const {
     return queryList(
         "select PortDesc from SwitchPorts "
-        "where ID == ? "
+        "where ID = ? "
         "order by row;",
         {model->id});
 }
@@ -501,7 +501,7 @@ QMap<QString, QPair<int, QString>> DBComms::getMacAddrsInfo(const QList<QStringV
         "(select t.MACaddr, -1 as ID, t.Title as Name from InstalledSwitch t "
         "union all "
         "select uh.MACaddr, uh.\"User\", uh.Description "
-        "from UserHardware uh join Users u on u.ID == uh.\"User\") "
+        "from UserHardware uh join Users u on u.ID = uh.\"User\") "
         "select * from macs where MACaddr in (";
     for (int i = 0; i < maclist.count() - 1; i++)
         queryText = queryText % "?, ";
@@ -528,7 +528,7 @@ QMap<QString, QMap<QString, int>> DBComms::getPortStatusesForModel(
     QSqlQuery query(db);
     query.prepare(
         "select Title, PortDesc, IsBroken, IsUplink "
-        "from AllSwitchesPorts where ModelID == ?;");
+        "from AllSwitchesPorts where ModelID = ?;");
     query.bindValue(0, model->id);
     query.exec();
 
@@ -549,7 +549,7 @@ void DBComms::breakPort(const QString &sw, const QString &port)
     query.prepare(
         "insert into BrokenPorts "
         "select asp.MACaddr, asp.row from AllSwitchesPorts asp "
-        "where asp.Title == ? and asp.PortDesc == ?;");
+        "where asp.Title = ? and asp.PortDesc = ?;");
     query.bindValue(0, sw);
     query.bindValue(1, port);
     query.exec();
@@ -562,8 +562,8 @@ void DBComms::unbreakPort(const QString& sw, const QString& port)
         "with cur as "
         "   (select asp.row, asp.MACaddr "
         "    from AllSwitchesPorts asp "
-        "    where asp.Title == ? "
-        "      and asp.PortDesc == ?) "
+        "    where asp.Title = ? "
+        "      and asp.PortDesc = ?) "
         "delete from BrokenPorts "
         "where (Port, SwitchMAC) in cur; ");
     query.bindValue(0, sw);

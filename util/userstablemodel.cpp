@@ -88,6 +88,7 @@ void UsersTableModel::updateFilters(const DBComms::User& user,
     addFilter("Surname", user.surname, false);
     addFilter("Patronym", user.patronym, false);
     addFilter("UserMAC", uhw.mac);
+    addAddrFilter(uhw.address);
     // addAddrFilters(filters, sw->address, uhw.address);
     if (sw)
         addFilter("Title", sw->title, true);
@@ -174,6 +175,18 @@ void UsersTableModel::addFilter(
     auto f = QString("%1 like ?").arg(lhs);
     filters << f;
     args << rhs;
+}
+
+void UsersTableModel::addAddrFilter(const DBComms::PhysAddress& addr)
+{
+    if (!addr.street.isEmpty()) {
+        filters << "(UHStreet like ? or SwitchStreet like ?)";
+        args << addr.street << addr.street;
+    }
+    if (!addr.buildingID.isEmpty()) {
+        filters << "(UHHouse like ? or SwitchHouse like ?)";
+        args << addr.buildingID << addr.buildingID;
+    }
 }
 
 void UsersTableModel::clear() {

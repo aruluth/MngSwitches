@@ -74,7 +74,7 @@ void AddUserForm::saveUserInfo() {
     if (!fUser->isValid()
         || !fHardware->isValid()
         || !sw
-        || !port.isEmpty()) {
+        || port.isEmpty()) {
         ui->pushButton->setText("mistaek");
         return;
     }
