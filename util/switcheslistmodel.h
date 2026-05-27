@@ -15,6 +15,7 @@ public:
 private:
     DBComms* db;
     QList<DBComms::SwitchPtr> switches;
+    QMap<DBComms::SwitchPtr, QModelIndex> indexes;
 
     // QAbstractItemModel interface
 public:
@@ -26,6 +27,8 @@ public:
     bool removeRows(int row, int count, const QModelIndex &parent) override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
 
+public slots:
+    bool userConnected(DBComms::SwitchPtr sw);
 };
 
 #endif // SWITCHESLISTMODEL_H

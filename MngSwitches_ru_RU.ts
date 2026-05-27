@@ -169,17 +169,17 @@
         <translation>Коммутатор:</translation>
     </message>
     <message>
-        <location filename="importwidget.cpp" line="44"/>
+        <location filename="importwidget.cpp" line="45"/>
         <source>Switch not selected</source>
         <translation>Не выбран коммутатор</translation>
     </message>
     <message>
-        <location filename="importwidget.cpp" line="45"/>
+        <location filename="importwidget.cpp" line="46"/>
         <source>Select the switch, bitte schoen</source>
         <translation>Выберите свитч-то, bitte schoen</translation>
     </message>
     <message>
-        <location filename="importwidget.cpp" line="80"/>
+        <location filename="importwidget.cpp" line="81"/>
         <source>Mismatched MAC addresses:
 MAC of self in this table: %1
 MAC of the selected switch: %2</source>
@@ -188,12 +188,12 @@ MAC-адрес коммутатора в таблице: %1
 MAC-адрем выбранного коммутатора:%2</translation>
     </message>
     <message>
-        <location filename="importwidget.cpp" line="87"/>
+        <location filename="importwidget.cpp" line="88"/>
         <source>Different MACs</source>
         <translation>Не совпадают MAC-адреса</translation>
     </message>
     <message>
-        <location filename="importwidget.cpp" line="139"/>
+        <location filename="importwidget.cpp" line="140"/>
         <source>Add new...</source>
         <translation>Создать нового...</translation>
     </message>
@@ -228,7 +228,7 @@ MAC-адрем выбранного коммутатора:%2</translation>
     <message>
         <location filename="mainwindow.cpp" line="29"/>
         <source>Import ARP table from switch</source>
-        <translation>Импортировать ARP-таблицу с коммутатора</translation>
+        <translation>Импорт MAC-таблицы</translation>
     </message>
     <message>
         <location filename="mainwindow.cpp" line="30"/>
@@ -328,6 +328,39 @@ Ports: %8/%9 used.</source>
 MAC: %6
 IP: %7
 Порты: использовано %8/%9.</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchesTableModel</name>
+    <message>
+        <location filename="util/switchestable.cpp" line="161"/>
+        <source>%1 (%2/%3)</source>
+        <translation>%1 (%2/%3)</translation>
+    </message>
+    <message>
+        <location filename="util/switchestable.cpp" line="209"/>
+        <source>Title (usage)</source>
+        <translation>Название (исп. портов)</translation>
+    </message>
+    <message>
+        <location filename="util/switchestable.cpp" line="211"/>
+        <source>Model</source>
+        <translation>Модель</translation>
+    </message>
+    <message>
+        <location filename="util/switchestable.cpp" line="213"/>
+        <source>IP&amp;MAC addrs</source>
+        <translation>IP- и MAC-адреса</translation>
+    </message>
+    <message>
+        <location filename="util/switchestable.cpp" line="215"/>
+        <source>Description</source>
+        <translation>Описание</translation>
+    </message>
+    <message>
+        <location filename="util/switchestable.cpp" line="217"/>
+        <source>Location</source>
+        <translation>Адрес установки</translation>
     </message>
 </context>
 <context>
@@ -467,34 +500,28 @@ IP: %7
 <context>
     <name>WIPSwitchesTableModel</name>
     <message>
-        <location filename="util/switchestable.h" line="90"/>
         <source>%1 (%2/%3)</source>
-        <translation>%1 (%2/%3)</translation>
+        <translation type="vanished">%1 (%2/%3)</translation>
     </message>
     <message>
-        <location filename="util/switchestable.h" line="137"/>
         <source>Title (usage)</source>
-        <translation>Название (исп. портов)</translation>
+        <translation type="vanished">Название (исп. портов)</translation>
     </message>
     <message>
-        <location filename="util/switchestable.h" line="139"/>
         <source>Model</source>
-        <translation>Модель</translation>
+        <translation type="vanished">Модель</translation>
     </message>
     <message>
-        <location filename="util/switchestable.h" line="141"/>
         <source>IP&amp;MAC addrs</source>
-        <translation>IP- и MAC-адреса</translation>
+        <translation type="vanished">IP- и MAC-адреса</translation>
     </message>
     <message>
-        <location filename="util/switchestable.h" line="143"/>
         <source>Description</source>
-        <translation>Описание</translation>
+        <translation type="vanished">Описание</translation>
     </message>
     <message>
-        <location filename="util/switchestable.h" line="145"/>
         <source>Location</source>
-        <translation>Адрес установки</translation>
+        <translation type="vanished">Адрес установки</translation>
     </message>
 </context>
 </TS>

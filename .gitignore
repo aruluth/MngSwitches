@@ -91,3 +91,7 @@ out/
 CMakePresets.json
 CMakeUserPresets.json
 /.qtcreator/qtc-cmake-presets-PUgmnsHB
+html/ 
+*.qmodel 
+ 
+ 

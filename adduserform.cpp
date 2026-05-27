@@ -36,6 +36,8 @@ AddUserForm::AddUserForm(DBComms *db, SwitchesListModel *swlm, QWidget *parent)
             this, &AddUserForm::setPortsCompleter);
     connect(ui->pushButton, &QPushButton::clicked,
             this, &AddUserForm::saveUserInfo);
+    connect(this, &AddUserForm::switchUpdated,
+            swlm, &SwitchesListModel::userConnected);
 
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
@@ -91,4 +93,5 @@ void AddUserForm::saveUserInfo() {
     bool res = db->addUserHw(uid, uRouter);
     res &= db->connectUserToComm(uRouter.mac, sw->title, port);
     ui->pushButton->setText(res ? "saved" : "error");
+    emit switchUpdated(sw);
 }

@@ -38,130 +38,33 @@ private:
     DBComms* db;
 };
 
-class WIPSwitchesTableModel : public QSortFilterProxyModel {
+class SwitchesTableModel : public QSortFilterProxyModel {
     Q_OBJECT
 public:
-    WIPSwitchesTableModel(DBComms* db,
-                          SwitchesListModel* swlm,
-                          QWidget* parent)
-        : QSortFilterProxyModel(parent)
-    {
-        setSourceModel(swlm);
-    }
 
-    QModelIndex indexOfSwitch(DBComms::SwitchPtr sw) const {
-        for (int i = 0; i < rowCount(); i++) {
-            auto ind = index(i, 0);
-            auto indsw = ind.data(Qt::UserRole)
-                         .value<DBComms::SwitchPtr>();
-            if (sw->mac == indsw->mac) // a hack since that table has its own container of switches
-                return ind;
-        }
-        return {};
-    }
+    SwitchesTableModel(DBComms* db,
+                       SwitchesListModel* swlm,
+                       QWidget* parent);
+
+    QModelIndex indexOfSwitch(DBComms::SwitchPtr sw) const;
 
     QModelIndex index(int row,
                       int column,
-                      const QModelIndex &parent = QModelIndex()) const override
-    {
-        if (column == 0)
-            return QSortFilterProxyModel::index(row, column, parent);
-        return createIndex(row, column);
-    }
+                      const QModelIndex &parent = QModelIndex()) const override;
 
-    int columnCount(const QModelIndex &parent) const override
-    {
-        return 5;
-    }
+    int columnCount(const QModelIndex &parent) const override;
 
-    QVariant data(const QModelIndex &index, int role) const override
-    {
-        auto row = index.row(), col = index.column();
-        auto sind = mapToSource(index);
-        auto sw = sind.data(Qt::UserRole)
-                      .value<DBComms::SwitchPtr>();
+    QVariant data(const QModelIndex &index, int role) const override;
+    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
 
-        if (role == Qt::UserRole) return QVariant::fromValue(sw);
-        if (role == Qt::ToolTipRole) return sind.data(role);
-        if (role != Qt::DisplayRole) return {};
+    bool addSwitch(DBComms::SwitchPtr sw);
 
-        switch (col) {
-        case 0:
-            return tr("%1 (%2/%3)").arg(sw->title)
-                .arg(sw->used)
-                .arg(sw->model->capacity);
-        case 1:
-            return sw->model->type;
-        case 2:
-            return QString("%1\n%2").arg(sw->mac, sw->ip);
-        case 3:
-            return sw->description;
-        case 4:
-            return QString("%1 %2").arg(sw->address.street,
-                                        sw->address.buildingID);
-        default:
-            return {};
-        }
-    }
-    bool setData(const QModelIndex &index, const QVariant &value, int role) override
-    {
-        auto sourceind = mapToSource(index);
-        auto existingSwitch = sourceind
-                                  .data(Qt::UserRole)
-                                  .value<DBComms::SwitchPtr>();
-        auto newSwitch = value.value<DBComms::SwitchPtr>();
-        if (existingSwitch->address.street == newSwitch->address.street &&
-            existingSwitch->address.buildingID == newSwitch->address.buildingID &&
-            existingSwitch->description == newSwitch->description &&
-            existingSwitch->ip == newSwitch->ip &&
-            existingSwitch->title == newSwitch->title)
-            return false;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+    Qt::ItemFlags flags(const QModelIndex &index) const override;
 
-        return sourceModel()->setData(
-            sourceind,
-            value,
-            Qt::UserRole);
-    }
+    QModelIndex mapToSource(const QModelIndex &proxyIndex) const override;
 
-    bool addSwitch(DBComms::SwitchPtr sw) {
-        return qobject_cast<SwitchesListModel*>(sourceModel())->addRow(sw);
-    }
-
-    QVariant headerData(int section, Qt::Orientation orientation, int role) const override
-    {
-        if (orientation == Qt::Vertical) return {};
-        if (role != Qt::DisplayRole) return {};
-
-        switch (section) {
-        case 0:
-            return tr("Title (usage)");
-        case 1:
-            return tr("Model");
-        case 2:
-            return tr("IP&MAC addrs");
-        case 3:
-            return tr("Description");
-        case 4:
-            return tr("Location");
-        default:
-            return {};
-        }
-    }
-    Qt::ItemFlags flags(const QModelIndex &index) const override
-    {
-        return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable;
-    }
-
-    QModelIndex mapToSource(const QModelIndex &proxyIndex) const override
-    {
-        auto ind = index(proxyIndex.row(), 0);
-        return QSortFilterProxyModel::mapToSource(ind);
-    }
-
-    QModelIndex parent(const QModelIndex &child) const override
-    {
-        return {};
-    }
+    QModelIndex parent(const QModelIndex &child) const override;
 };
 
 #endif // SWITCHESTABLE_H

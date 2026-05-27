@@ -31,6 +31,9 @@ private:
     UserForm *fUser;
     UserHardwareForm *fHardware;
     SwitchComboBox* switchBox;
+
+signals:
+    void switchUpdated(DBComms::SwitchPtr);
 private slots:
     // void setSwitchesCompleter(const DBComms::PhysAddress&);
     void setPortsCompleter(DBComms::SwitchPtr);

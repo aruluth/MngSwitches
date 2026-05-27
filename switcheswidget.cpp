@@ -44,4 +44,5 @@ void SwitchesWidget::exportClicked()
     if (!sw) return;
     auto* dialog = new ExportDescDialog(db, sw, this);
     dialog->show();
+    connect(dialog, &QDialog::finished, dialog, &QDialog::deleteLater);
 }

@@ -20,6 +20,7 @@ ExportDescDialog::ExportDescDialog(DBComms *db, DBComms::SwitchPtr sw, QWidget *
     drivers.insert({"SNR-S2985G-24T-POE-E", std::move(snr)});
 
     clearSet(ui->checkBox->checkState());
+    connect(this, &QDialog::finished, this, &QDialog::close);
 }
 
 ExportDescDialog::~ExportDescDialog()

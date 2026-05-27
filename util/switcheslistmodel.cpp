@@ -5,6 +5,12 @@ SwitchesListModel::SwitchesListModel(DBComms *db, QObject *parent)
     , db(db)
 {
     switches = db->getAllSwitches();
+    for (auto i = 0; i < switches.size(); i++) {
+        auto ind = index(i);
+        auto sw = ind.data(Qt::UserRole).value<DBComms::SwitchPtr>();
+        indexes[sw] = ind;
+    }
+
 }
 
 
@@ -47,7 +53,11 @@ bool SwitchesListModel::setData(const QModelIndex &index, const QVariant &value,
     auto rep = value.value<DBComms::SwitchPtr>();
     if (db->updateSwitch(cur, rep)) {
         switches[index.row()] = rep;
-        emit dataChanged(index, index, {role});
+        emit dataChanged(index,
+                         index,
+                         {Qt::UserRole,
+                          Qt::ToolTipRole,
+                          Qt::DisplayRole});
         return true;
     }
     return false;
@@ -59,6 +69,7 @@ bool SwitchesListModel::addRow(DBComms::SwitchPtr sw)
         beginInsertRows({}, rowCount({}), rowCount({}));
         switches.push_back(sw);
         endInsertRows();
+        indexes[sw] = index(rowCount({}) - 1);
         return true;
     }
     return false;
@@ -78,4 +89,16 @@ bool SwitchesListModel::removeRows(int row, int count, const QModelIndex &parent
 Qt::ItemFlags SwitchesListModel::flags(const QModelIndex &index) const
 {
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
+}
+
+bool SwitchesListModel::userConnected(DBComms::SwitchPtr sw)
+{
+    auto ind = indexes[sw];
+    sw->used++;
+    emit dataChanged(ind,
+                     ind,
+                     {Qt::UserRole,
+                      Qt::ToolTipRole,
+                      Qt::DisplayRole});
+    return true;
 }

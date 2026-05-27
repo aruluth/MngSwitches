@@ -279,8 +279,8 @@ std::vector<std::pair<QString, int>> DBComms::getPortsForSwitch(DBComms::SwitchP
         auto isUplink = query.value("IsUplink").toBool();
         int flags = 0;
         flags |= (isUsed * PortStatusFlags::Used)
-                 |  (isBroken * PortStatusFlags::Broken)
-                 |  (isUplink * PortStatusFlags::Uplink);
+              |  (isBroken * PortStatusFlags::Broken)
+              |  (isUplink * PortStatusFlags::Uplink);
         res.emplace_back(port, flags);
     }
     return res;
