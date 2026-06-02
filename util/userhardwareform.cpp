@@ -56,6 +56,7 @@ void UserHardwareForm::clear()
     ui->lApartNo->clear();
     ui->lHouseNo->clear();
     lStreet->clear();
+    lStreet->addItems(db->getStreetList());
 }
 
 UserHardwareForm::~UserHardwareForm()
